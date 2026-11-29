@@ -117,7 +117,7 @@
     min-height: 100%;
     max-width: 560px;
     margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(88px, calc(env(safe-area-inset-bottom, 32px) + 60px));
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(92px, calc(env(safe-area-inset-bottom, 32px) + 64px));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -318,7 +318,6 @@
     gap: 6px;
   }
 
-  /* Shown cleanly upfront without harsh truncation */
   .tasting-clue-text {
     font-size: 11.5px;
     font-weight: 700;
@@ -686,7 +685,7 @@
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(88vw, 356px);
+    width: min(92vw, 376px);
     background: var(--card-paper);
     color: var(--ink-primary);
     z-index: 100;
@@ -696,7 +695,7 @@
     flex-direction: column;
     box-shadow: 8px 0 30px rgba(0, 0, 0, 0.55);
     border-right: 1px solid var(--glass-border);
-    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(64px, calc(env(safe-area-inset-bottom, 32px) + 36px));
+    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(72px, calc(env(safe-area-inset-bottom, 32px) + 44px));
     overflow-y: auto;
     gap: 14px;
   }
@@ -818,6 +817,83 @@
     color: var(--accent-gold);
   }
 
+  /* Inline Beer Style Guide List inside the ≡ Drawer (Zero Ellipsis Truncation) */
+  .drawer-style-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .drawer-style-card {
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--station-bg);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .drawer-style-desc {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.38;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .drawer-style-tasting {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    line-height: 1.36;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .drawer-style-pcts {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent-teal);
+    line-height: 1.34;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .drawer-style-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .drawer-mini-action {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .drawer-mini-action.primary {
+    border-color: var(--accent-gold);
+    background: rgba(229, 184, 75, 0.16);
+    color: var(--accent-gold);
+  }
+
   .seed-box {
     display: flex;
     gap: 6px;
@@ -912,8 +988,8 @@
 
   .modal-card {
     width: 100%;
-    max-width: 440px;
-    max-height: 86vh;
+    max-width: 450px;
+    max-height: 88vh;
     border-radius: 22px;
     background: var(--card-paper);
     color: var(--ink-primary);
@@ -957,7 +1033,7 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
     padding-right: 2px;
   }
 
@@ -965,15 +1041,12 @@
     border-radius: 12px;
     border: 1px solid var(--glass-border);
     background: var(--station-bg);
-    padding: 9px 10px;
+    padding: 10px 11px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    cursor: pointer;
-    transition: border-color 0.16s ease;
   }
-  .ref-entry-card:hover { border-color: var(--accent-gold); }
-  .ref-entry-card.locked-entry { opacity: 0.74; }
+  .ref-entry-card.locked-entry { opacity: 0.85; }
 
   .ref-entry-head {
     display: flex;
@@ -988,6 +1061,47 @@
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.55);
     flex-shrink: 0;
+  }
+
+  /* Full untruncated description and tasting notes in style guide cards */
+  .ref-full-desc {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.4;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .ref-full-tasting {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    line-height: 1.38;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .ref-full-pcts {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-teal);
+    line-height: 1.36;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  .ref-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 2px;
   }
 
   .pct-bar-stack {
@@ -1255,8 +1369,15 @@
   <div class="drawer-section">
     <button id="btn-drawer-ref" class="primary-drawer-btn accent">
       <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Style & Recipe Guide (<span id="lbl-unlocked-count">0</span>/48)</span>
+      <span>Full Style Modal (<span id="lbl-unlocked-count">0</span>/48)</span>
     </button>
+  </div>
+
+  <!-- Inline Beer Style Guide List inside ≡ Drawer (Full Untruncated Descriptions & Tasting Notes) -->
+  <div class="drawer-section">
+    <div class="sec-label">Beer Style Guide List (All 48 Styles)</div>
+    <input id="drawer-style-search" class="ref-search-input" type="search" placeholder="Filter styles by name, tasting note, malt, hop..." />
+    <div id="drawer-style-list" class="drawer-style-list"></div>
   </div>
 
   <!-- Game Modes -->
@@ -1349,7 +1470,7 @@
   </div>
 </div>
 
-<!-- 7. STYLE & RECIPE GUIDE MODAL (ALL 48 STYLES + PERCENTAGE BREAKDOWN) -->
+<!-- 7. STYLE & RECIPE GUIDE MODAL (ALL 48 STYLES + FULL UNTRUNCATED DESCRIPTIONS) -->
 <div id="refbook-modal" class="overlay-modal">
   <div class="modal-card">
     <div class="modal-top-bar">
@@ -1358,7 +1479,7 @@
         <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <input id="ref-search-input" class="ref-search-input" type="search" placeholder="Search 48 craft beer styles, malts, hops & yeast..." />
+    <input id="ref-search-input" class="ref-search-input" type="search" placeholder="Search 48 craft beer styles, malts, hops, yeast & tasting notes..." />
     <div class="ref-filter-row" id="ref-filter-row">
       <button class="choice-card active" data-rfilter="all">All (48)</button>
       <button class="choice-card" data-rfilter="core">Core</button>
@@ -1382,7 +1503,7 @@
       </button>
     </div>
 
-    <div style="display:flex;align-items:center;gap:6px;">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
       <span id="sheet-family" class="family-badge">IPA & PALE</span>
       <span id="sheet-stats" style="font-size:11px;font-weight:800;color:var(--ink-muted);">8 SRM · 62 IBU · 6.8% ABV</span>
     </div>
@@ -1410,7 +1531,7 @@
     <div id="sheet-pct-bar" class="pct-bar-stack"></div>
     <div id="sheet-pct-list" class="pct-legend-list"></div>
 
-    <div id="sheet-notes" style="font-size:11.5px;color:var(--ink-muted);line-height:1.35;"></div>
+    <div id="sheet-notes" style="font-size:11.5px;color:var(--ink-muted);line-height:1.38;"></div>
 
     <div class="modal-actions">
       <button id="btn-sheet-practice" class="modal-btn primary">Brew This Style</button>
@@ -1423,16 +1544,24 @@
   'use strict';
 
   /* ==================== SAFE DOM HELPERS ==================== */
-  const byId = id => document.getElementById(id);
-  const setText = (id, val) => { const el = byId(id); if (el) el.textContent = val; };
-  const setStyle = (id, prop, val) => { const el = byId(id); if (el) el.style[prop] = val; };
+  const byId = id => {
+    try { return document.getElementById(id); } catch (e) { return null; }
+  };
+  const setText = (id, val) => {
+    try { const el = byId(id); if (el) el.textContent = val; } catch (e) {}
+  };
+  const setStyle = (id, prop, val) => {
+    try { const el = byId(id); if (el) el.style[prop] = val; } catch (e) {}
+  };
 
   function showBootError(msg) {
-    const box = byId('boot-error');
-    if (box) {
-      box.style.display = 'block';
-      box.textContent = 'Anagram Notice: ' + msg;
-    }
+    try {
+      const box = byId('boot-error');
+      if (box) {
+        box.style.display = 'block';
+        box.textContent = 'Anagram Notice: ' + msg;
+      }
+    } catch (e) {}
   }
 
   function createSeededRng(seedStr) {
@@ -1464,7 +1593,6 @@
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* ==================== 1. 6 BREWING CATEGORIES & OPTION POOLS ==================== */
-  // Categories 1-5 have 4 options; Brew Process intentionally has 3 options
   const CATEGORY_DEFS = [
     {
       key: 'glass',
@@ -1588,126 +1716,134 @@
       this.muted = false;
     }
     boot() {
-      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AC();
-      }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      try {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch (e) {}
     }
     selectTone(idx = 0) {
       if (this.muted) return;
       this.boot();
       if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      const f = 350 + idx * 55;
-      osc.frequency.setValueAtTime(f, t);
-      osc.frequency.exponentialRampToValueAtTime(f * 1.24, t + 0.06);
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.1);
+      try {
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const f = 350 + idx * 55;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.24, t + 0.06);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.1);
+      } catch (e) {}
     }
     pourSplashCue(srm = 8) {
       if (this.muted) return;
       this.boot();
       if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      const baseFreq = clamp(540 - srm * 6, 260, 560);
-      [0, 0.06, 0.12].forEach((offset, idx) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(baseFreq + idx * 75, t + offset);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.68, t + offset + 0.07);
-        gain.gain.setValueAtTime(0.001, t + offset);
-        gain.gain.linearRampToValueAtTime(0.08, t + offset + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.075);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(t + offset);
-        osc.stop(t + offset + 0.08);
-      });
+      try {
+        const t = this.ctx.currentTime;
+        const baseFreq = clamp(540 - srm * 6, 260, 560);
+        [0, 0.06, 0.12].forEach((offset, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq + idx * 75, t + offset);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.68, t + offset + 0.07);
+          gain.gain.setValueAtTime(0.001, t + offset);
+          gain.gain.linearRampToValueAtTime(0.08, t + offset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.075);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.08);
+        });
+      } catch (e) {}
     }
     processSound(proc) {
       if (this.muted) return;
       this.boot();
       if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      if (proc === 'Decoction & Cold Lager') {
-        [0, 0.11, 0.22].forEach((offset, i) => {
+      try {
+        const t = this.ctx.currentTime;
+        if (proc === 'Decoction & Cold Lager') {
+          [0, 0.11, 0.22].forEach((offset, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(920 + i * 160, t + offset);
+            osc.frequency.exponentialRampToValueAtTime(520, t + offset + 0.09);
+            g.gain.setValueAtTime(0.10, t + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.1);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t + offset);
+            osc.stop(t + offset + 0.11);
+          });
+        } else if (proc === 'Standard Mash & Dry-Hop') {
+          [0, 0.09, 0.18, 0.27].forEach(offset => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(640 + Math.random() * 240, t + offset);
+            osc.frequency.exponentialRampToValueAtTime(280, t + offset + 0.06);
+            g.gain.setValueAtTime(0.12, t + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.07);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t + offset);
+            osc.stop(t + offset + 0.075);
+          });
+        } else {
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(920 + i * 160, t + offset);
-          osc.frequency.exponentialRampToValueAtTime(520, t + offset + 0.09);
-          g.gain.setValueAtTime(0.10, t + offset);
-          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.1);
+          osc.frequency.setValueAtTime(290, t);
+          osc.frequency.exponentialRampToValueAtTime(580, t + 0.22);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
           osc.connect(g);
           g.connect(this.ctx.destination);
-          osc.start(t + offset);
-          osc.stop(t + offset + 0.11);
-        });
-      } else if (proc === 'Standard Mash & Dry-Hop') {
-        [0, 0.09, 0.18, 0.27].forEach(offset => {
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(640 + Math.random() * 240, t + offset);
-          osc.frequency.exponentialRampToValueAtTime(280, t + offset + 0.06);
-          g.gain.setValueAtTime(0.12, t + offset);
-          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.07);
-          osc.connect(g);
-          g.connect(this.ctx.destination);
-          osc.start(t + offset);
-          osc.stop(t + offset + 0.075);
-        });
-      } else {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(290, t);
-        osc.frequency.exponentialRampToValueAtTime(580, t + 0.22);
-        g.gain.setValueAtTime(0.11, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.25);
-      }
+          osc.start(t);
+          osc.stop(t + 0.25);
+        }
+      } catch (e) {}
     }
     tapFanfare(stars = 3) {
       if (this.muted) return;
       this.boot();
       if (!this.ctx) return;
-      const notes = stars === 3 ? [523.25, 659.25, 783.99, 1046.5] : stars > 0 ? [440, 554.37, 659.25] : [260, 210];
-      notes.forEach((f, i) => {
-        const t = this.ctx.currentTime + i * 0.08;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(0.12, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.34);
-      });
+      try {
+        const notes = stars === 3 ? [523.25, 659.25, 783.99, 1046.5] : stars > 0 ? [440, 554.37, 659.25] : [260, 210];
+        notes.forEach((f, i) => {
+          const t = this.ctx.currentTime + i * 0.08;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        });
+      } catch (e) {}
     }
   }
 
   /* ==================== 4. LIVE ANIMATED BEER GLASS & POUR RENDERER ==================== */
-  // Supports 'Generic Glass' until the player picks a glassware option in Category 1,
-  // then smoothly morphs geometry and animates pouring, carbonation, ripples, and foam.
   class BeerGlassRenderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -1768,17 +1904,19 @@
     }
 
     resize() {
-      if (!this.canvas || !this.canvas.parentElement) return;
-      const rect = this.canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(96, Math.round(rect.width || 122));
-      const h = Math.max(114, Math.round(rect.height || 132));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.canvas.width = w * dpr;
-      this.canvas.height = h * dpr;
-      if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.w = w;
-      this.h = h;
-      this.draw();
+      try {
+        if (!this.canvas || !this.canvas.parentElement) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(96, Math.round(rect.width || 122));
+        const h = Math.max(114, Math.round(rect.height || 132));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = w * dpr;
+        this.canvas.height = h * dpr;
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.w = w;
+        this.h = h;
+        this.draw();
+      } catch (e) {}
     }
 
     triggerPour(kind = 'ingredient', colorHex = '#eab308') {
@@ -1839,7 +1977,6 @@
           botLeftX: cx - 17, botRightX: cx + 17, bulge: 2, stemmed: false, handle: false
         };
       }
-      // Neutral Generic Glass silhouette before player picks glassware
       return {
         topY: 23, botY: 96, topLeftX: cx - 19, topRightX: cx + 19,
         botLeftX: cx - 16, botRightX: cx + 16, bulge: 0, stemmed: false, handle: false
@@ -2002,7 +2139,6 @@
         ctx.fillRect(0, liqTop, w, liqH + 4);
         ctx.globalAlpha = 1;
 
-        // Rising carbonation bubbles
         if (this.bubbly) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
           for (let i = 0; i < this.bubbles.length; i++) {
@@ -2016,7 +2152,6 @@
           }
         }
 
-        // Splash ripples on liquid surface
         if (!this.reducedMotion) {
           for (let i = 0; i < this.ripples.length; i++) {
             const rp = this.ripples[i];
@@ -2031,7 +2166,6 @@
           }
         }
 
-        // Foam head & lacing
         if (this.foamHeight > 0.4) {
           const fh = this.foamHeight;
           ctx.fillStyle = this.foamHex;
@@ -2043,7 +2177,6 @@
 
       ctx.restore();
 
-      // Animated pour stream from upper right into glass
       if (!this.reducedMotion && this.pourTimer > 0) {
         const dropAlpha = clamp(this.pourTimer / 22, 0.25, 0.95);
         const destY = this.beerHex && this.currentFill > 0 ? (p.botY - vesselH * this.currentFill) : (p.botY - 12);
@@ -2059,7 +2192,6 @@
         ctx.restore();
       }
 
-      // Subtle aroma / conditioning wisps above glass
       if (!this.reducedMotion && this.showFoam) {
         for (let i = 0; i < this.wisps.length; i++) {
           const sp = this.wisps[i];
@@ -2113,8 +2245,8 @@
   ];
 
   const state = {
-    mode: 'shift',          // 'shift' | 'freepour' | 'rush' | 'daily'
-    menuFilter: 'all',      // 'all' | 'core' | 'specialty'
+    mode: 'shift',
+    menuFilter: 'all',
     theme: 'theme-obsidian',
     soundOn: true,
     reducedMotion: false,
@@ -2144,6 +2276,7 @@
     tasteExpanded: false,
     refFilter: 'all',
     refSearch: '',
+    drawerSearch: '',
     activeSheetStyle: null
   };
 
@@ -2179,17 +2312,18 @@
 
   let toastTimer = null;
   function showToast(msg) {
-    const el = byId('toast-pill');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    try {
+      const el = byId('toast-pill');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    } catch (e) {}
   }
 
   /* ==================== 6. ROUND GENERATOR ==================== */
   function pickOptionsForCategory(pool, correctVal, rng) {
-    // When pool has <= 4 items (such as Brew Process with 3 options), show only those options
     if (pool.length <= 4) {
       return pool.slice();
     }
@@ -2407,7 +2541,6 @@
     }
     setText('lbl-spec-status', state.evaluated ? `${correctCount}/6` : `${filledCount}/6`);
 
-    // Generic silhouette until player explicitly selects glassware in Category 1
     const hasPickedGlass = !!state.selections.glass;
     const displayGlass = hasPickedGlass ? state.selections.glass : 'Generic Glass';
     const chosenProcess = state.selections.process || '';
@@ -2470,6 +2603,60 @@
     renderDrawerData();
   }
 
+  /* Renders the inline Beer Style Guide list inside the ≡ drawer with zero ellipsis truncation */
+  function renderDrawerStyleGuideList() {
+    const listEl = byId('drawer-style-list');
+    if (!listEl) return;
+    const q = (state.drawerSearch || '').trim().toLowerCase();
+
+    const matches = BEER_STYLES.filter(s => {
+      if (!q) return true;
+      const hay = `${s.name} ${s.family} ${s.notes} ${s.baseGrain} ${s.specialtyMalt} ${s.hops} ${s.yeast} ${s.process}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    listEl.innerHTML = '';
+    matches.forEach(s => {
+      const tg = buildTasteGuideDetails(s);
+      const pctSummary = s.ingredients.map(([n, p]) => `${p}% ${n}`).join(' · ');
+
+      const card = document.createElement('div');
+      card.className = 'drawer-style-card';
+      card.innerHTML = `
+        <div class="ref-entry-head">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span class="ref-swatch" style="background:${s.hex};"></span>
+            <div>
+              <div style="font-size:12px;font-weight:900;color:var(--ink-primary);">${s.name}</div>
+              <div style="font-size:9.5px;font-weight:700;color:var(--ink-muted);">${s.family} · ${s.srm} SRM · ${s.ibu} IBU · ${s.abv} · ${s.process}</div>
+            </div>
+          </div>
+          <span class="family-badge ${s.categoryType === 'specialty' ? 'special' : ''}">${s.categoryType === 'specialty' ? 'SPEC' : 'CORE'}</span>
+        </div>
+        <div class="drawer-style-desc">${s.notes}</div>
+        <div class="drawer-style-tasting">Tasting: ${tg.aroma} · ${tg.malt} · ${tg.pairing}</div>
+        <div class="drawer-style-pcts">Bill: ${pctSummary}</div>
+        <div class="drawer-style-actions">
+          <button type="button" class="drawer-mini-action btn-d-spec">Taste & Spec</button>
+          <button type="button" class="drawer-mini-action primary btn-d-brew">Brew Style</button>
+        </div>
+      `;
+
+      card.querySelector('.btn-d-spec')?.addEventListener('click', () => {
+        openSingleStyleSheet(s);
+      });
+      card.querySelector('.btn-d-brew')?.addEventListener('click', () => {
+        byId('menu-drawer')?.classList.remove('open');
+        byId('drawer-backdrop')?.classList.remove('open');
+        startBrewRound(false, null, s);
+        renderAll();
+        showToast(`Brewing ${s.name}`);
+      });
+
+      listEl.appendChild(card);
+    });
+  }
+
   function renderDrawerData() {
     let curRank = RANKS[0];
     let nextRank = RANKS[1] || RANKS[0];
@@ -2503,6 +2690,8 @@
     byId('btn-toggle-sound')?.classList.toggle('active', state.soundOn);
     byId('btn-toggle-haptics')?.classList.toggle('active', state.reducedMotion);
     byId('btn-toggle-clues')?.classList.toggle('active', state.cluesOn);
+
+    renderDrawerStyleGuideList();
 
     const qList = byId('quests-list');
     let hasClaimable = false;
@@ -2550,6 +2739,7 @@
   /* ==================== 8. STYLE GUIDE & SINGLE SPEC SHEET ==================== */
   function openSingleStyleSheet(styleObj) {
     state.activeSheetStyle = styleObj;
+    const tg = buildTasteGuideDetails(styleObj);
     setStyle('sheet-swatch', 'backgroundColor', styleObj.hex);
     setText('sheet-title', styleObj.name);
     setText('sheet-family', styleObj.family);
@@ -2558,7 +2748,7 @@
     setText('sheet-body', styleObj.body);
     setText('sheet-process', styleObj.process);
     setText('sheet-yeast', styleObj.yeast);
-    setText('sheet-notes', styleObj.notes);
+    setText('sheet-notes', `${styleObj.notes} — ${tg.aroma}. ${tg.malt}. ${tg.pairing}`);
 
     const barEl = byId('sheet-pct-bar');
     const listEl = byId('sheet-pct-list');
@@ -2599,34 +2789,48 @@
       if (state.refFilter === 'specialty' && s.categoryType !== 'specialty') return false;
       if (state.refFilter === 'solved' && !isSolved) return false;
       if (!q) return true;
-      const hay = `${s.name} ${s.family} ${s.baseGrain} ${s.specialtyMalt} ${s.hops} ${s.yeast} ${s.process}`.toLowerCase();
+      const hay = `${s.name} ${s.family} ${s.notes} ${s.baseGrain} ${s.specialtyMalt} ${s.hops} ${s.yeast} ${s.process}`.toLowerCase();
       return hay.includes(q);
     });
 
     listEl.innerHTML = '';
     filtered.forEach(s => {
       const isSolved = state.solvedIds.includes(s.id);
+      const tg = buildTasteGuideDetails(s);
+      const pctSummary = s.ingredients.map(([n, p]) => `${p}% ${n}`).join(' · ');
+
       const card = document.createElement('div');
       card.className = 'ref-entry-card' + (isSolved ? '' : ' locked-entry');
-      const pctSummary = s.ingredients.map(([n, p]) => `${p}% ${n}`).join(' • ');
-
       card.innerHTML = `
         <div class="ref-entry-head">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="ref-swatch" style="background:${s.hex};"></span>
-            <div style="min-width:0;">
-              <div style="font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
-              <div style="font-size:10px;font-weight:700;color:var(--ink-muted);">${s.srm} SRM · ${s.ibu} IBU · ${s.abv} · ${s.process}</div>
+            <div>
+              <div style="font-size:13px;font-weight:900;color:var(--ink-primary);">${s.name}</div>
+              <div style="font-size:10px;font-weight:700;color:var(--ink-muted);">${s.family} · ${s.srm} SRM · ${s.ibu} IBU · ${s.abv} · ${s.process}</div>
             </div>
           </div>
-          <span class="family-badge ${s.categoryType === 'specialty' ? 'special' : ''}">${isSolved ? 'SOLVED' : 'SPEC'}</span>
+          <span class="family-badge ${s.categoryType === 'specialty' ? 'special' : ''}">${isSolved ? 'SOLVED' : (s.categoryType === 'specialty' ? 'SPECIALTY' : 'CORE')}</span>
         </div>
-        <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          ${pctSummary}
+        <div class="ref-full-desc">${s.notes}</div>
+        <div class="ref-full-tasting">Taste Guide: ${tg.aroma} · ${tg.malt} · ${tg.mouthfeel} · ${tg.pairing}</div>
+        <div class="ref-full-pcts">Grist & Hop Bill: ${pctSummary}</div>
+        <div class="ref-card-actions">
+          <button type="button" class="drawer-mini-action btn-m-spec">Full Taste Spec</button>
+          <button type="button" class="drawer-mini-action primary btn-m-brew">Brew Style</button>
         </div>
       `;
 
-      card.addEventListener('click', () => openSingleStyleSheet(s));
+      card.querySelector('.btn-m-spec')?.addEventListener('click', () => openSingleStyleSheet(s));
+      card.querySelector('.btn-m-brew')?.addEventListener('click', () => {
+        byId('refbook-modal')?.classList.remove('open');
+        byId('spec-sheet-modal')?.classList.remove('open');
+        byId('result-modal')?.classList.remove('open');
+        startBrewRound(false, null, s);
+        renderAll();
+        showToast(`Brewing ${s.name}`);
+      });
+
       listEl.appendChild(card);
     });
   }
@@ -2825,12 +3029,24 @@
   function bindEvents() {
     const drawer = byId('menu-drawer');
     const backdrop = byId('drawer-backdrop');
-    const openDrawer = () => { drawer?.classList.add('open'); backdrop?.classList.add('open'); };
-    const closeDrawer = () => { drawer?.classList.remove('open'); backdrop?.classList.remove('open'); };
+    const openDrawer = () => {
+      renderDrawerStyleGuideList();
+      drawer?.classList.add('open');
+      backdrop?.classList.add('open');
+    };
+    const closeDrawer = () => {
+      drawer?.classList.remove('open');
+      backdrop?.classList.remove('open');
+    };
 
     byId('btn-menu')?.addEventListener('click', openDrawer);
     byId('btn-close-drawer')?.addEventListener('click', closeDrawer);
     backdrop?.addEventListener('click', closeDrawer);
+
+    byId('drawer-style-search')?.addEventListener('input', e => {
+      state.drawerSearch = e.target.value || '';
+      renderDrawerStyleGuideList();
+    });
 
     const toggleTasteGuide = () => {
       state.tasteExpanded = !state.tasteExpanded;
