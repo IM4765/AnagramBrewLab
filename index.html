@@ -117,7 +117,7 @@
     min-height: 100%;
     max-width: 560px;
     margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(82px, calc(env(safe-area-inset-bottom, 30px) + 56px));
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(88px, calc(env(safe-area-inset-bottom, 32px) + 60px));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -696,7 +696,7 @@
     flex-direction: column;
     box-shadow: 8px 0 30px rgba(0, 0, 0, 0.55);
     border-right: 1px solid var(--glass-border);
-    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(54px, calc(env(safe-area-inset-bottom, 26px) + 28px));
+    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(64px, calc(env(safe-area-inset-bottom, 32px) + 36px));
     overflow-y: auto;
     gap: 14px;
   }
@@ -1112,7 +1112,7 @@
 <div id="toast-pill"></div>
 
 <div id="app">
-  <!-- 1. MINIMALIST SINGLE-ROW TOP HUD -->
+  <!-- 1. SINGLE-ROW TOP HUD -->
   <header id="top-hud">
     <button id="btn-menu" class="hud-icon-btn" aria-label="Menu">
       <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -1155,7 +1155,7 @@
         <span id="target-srm-box" class="target-srm-box"></span>
         <div class="taste-summary-wrap">
           <div class="taste-summary-head">
-            <div id="lbl-tasting-clue" class="tasting-clue-text">Crisp pine & grapefruit bitterness over a dry pale malt backbone</div>
+            <div id="lbl-tasting-clue" class="tasting-clue-text">Piney and grapefruit-forward IPA with a dry finish and brisk bitterness.</div>
             <span id="lbl-taste-toggle-tag" class="taste-expand-tag">Taste Guide</span>
           </div>
           <div id="taste-guide-panel" class="taste-guide-panel">
@@ -1204,7 +1204,7 @@
     </div>
   </section>
 
-  <!-- 3. 6-CATEGORY BREWING WORKBENCH (4 OPTIONS MAX, <4 WHEN APPLICABLE) -->
+  <!-- 3. 6-CATEGORY BREWING WORKBENCH (4 OPTIONS FOR 1-5, 3 OPTIONS FOR PROCESS) -->
   <main id="crafting-grid" class="crafting-grid"></main>
 
   <!-- 4. BREW HINT, PROCESS STEP ACTION & TAP BAR -->
@@ -1464,7 +1464,7 @@
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* ==================== 1. 6 BREWING CATEGORIES & OPTION POOLS ==================== */
-  // Brew Process intentionally has ONLY 3 options (<4 options -> show only those 3)
+  // Categories 1-5 have 4 options; Brew Process intentionally has 3 options
   const CATEGORY_DEFS = [
     {
       key: 'glass',
@@ -1706,13 +1706,17 @@
   }
 
   /* ==================== 4. LIVE ANIMATED BEER GLASS & POUR RENDERER ==================== */
+  // Supports 'Generic Glass' until the player picks a glassware option in Category 1,
+  // then smoothly morphs geometry and animates pouring, carbonation, ripples, and foam.
   class BeerGlassRenderer {
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
       this.w = 122;
       this.h = 132;
-      this.glass = 'Pint / Nonic';
+      this.glass = 'Generic Glass';
+      this.prevGlass = 'Generic Glass';
+      this.morphT = 1;
       this.beerHex = null;
       this.foamHex = '#fffdf7';
       this.targetFill = 0;
@@ -1753,8 +1757,10 @@
     setReducedMotion(flag) {
       this.reducedMotion = !!flag;
       if (this.reducedMotion) {
+        this.morphT = 1;
+        this.prevGlass = this.glass;
         this.currentFill = this.targetFill;
-        this.foamHeight = this.showFoam ? 8 : 0;
+        this.foamHeight = this.showFoam ? 8.5 : 0;
         this.pourTimer = 0;
         this.ripples = [];
       }
@@ -1779,7 +1785,7 @@
       this.pourColor = colorHex || this.beerHex || '#eab308';
       if (this.reducedMotion) {
         this.currentFill = this.targetFill;
-        this.foamHeight = this.showFoam ? 8 : 0;
+        this.foamHeight = this.showFoam ? 8.5 : 0;
         this.draw();
         return;
       }
@@ -1788,17 +1794,72 @@
     }
 
     updateState(opts) {
-      this.glass = opts.glass || 'Pint / Nonic';
+      const nextGlass = opts.glass || 'Generic Glass';
+      if (nextGlass !== this.glass) {
+        this.prevGlass = this.glass;
+        this.glass = nextGlass;
+        this.morphT = this.reducedMotion ? 1 : 0;
+      }
       this.beerHex = opts.beerHex || null;
       this.foamHex = opts.foamHex || '#fffdf7';
       this.targetFill = opts.fillRatio || 0;
       this.showFoam = !!opts.showFoam;
       this.bubbly = opts.bubbly !== false;
       if (this.reducedMotion) {
+        this.morphT = 1;
+        this.prevGlass = this.glass;
         this.currentFill = this.targetFill;
-        this.foamHeight = this.showFoam ? 8 : 0;
+        this.foamHeight = this.showFoam ? 8.5 : 0;
       }
       this.draw();
+    }
+
+    getShapeParams(glass, cx) {
+      if (glass === 'Pilsner / Tulip') {
+        return {
+          topY: 20, botY: 88, topLeftX: cx - 16, topRightX: cx + 22,
+          botLeftX: cx - 10, botRightX: cx + 10, bulge: 8, stemmed: true, handle: false
+        };
+      }
+      if (glass === 'Weizen / Snifter') {
+        return {
+          topY: 20, botY: 84, topLeftX: cx - 22, topRightX: cx + 22,
+          botLeftX: cx - 6, botRightX: cx + 6, bulge: 15, stemmed: true, handle: false
+        };
+      }
+      if (glass === 'Stein / Goblet') {
+        return {
+          topY: 24, botY: 98, topLeftX: cx - 24, topRightX: cx + 24,
+          botLeftX: cx - 21, botRightX: cx + 21, bulge: 0, stemmed: false, handle: true
+        };
+      }
+      if (glass === 'Pint / Nonic') {
+        return {
+          topY: 22, botY: 98, topLeftX: cx - 22, topRightX: cx + 22,
+          botLeftX: cx - 17, botRightX: cx + 17, bulge: 2, stemmed: false, handle: false
+        };
+      }
+      // Neutral Generic Glass silhouette before player picks glassware
+      return {
+        topY: 23, botY: 96, topLeftX: cx - 19, topRightX: cx + 19,
+        botLeftX: cx - 16, botRightX: cx + 16, bulge: 0, stemmed: false, handle: false
+      };
+    }
+
+    lerpShape(a, b, t) {
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const mix = (x, y) => x + (y - x) * e;
+      return {
+        topY: mix(a.topY, b.topY),
+        botY: mix(a.botY, b.botY),
+        topLeftX: mix(a.topLeftX, b.topLeftX),
+        topRightX: mix(a.topRightX, b.topRightX),
+        botLeftX: mix(a.botLeftX, b.botLeftX),
+        botRightX: mix(a.botRightX, b.botRightX),
+        bulge: mix(a.bulge, b.bulge),
+        stemmedAlpha: b.stemmed ? e : (a.stemmed ? 1 - e : 0),
+        handleAlpha: b.handle ? e : (a.handle ? 1 - e : 0)
+      };
     }
 
     startLoop() {
@@ -1806,6 +1867,11 @@
         let dirty = false;
 
         if (!this.reducedMotion) {
+          if (this.morphT < 1) {
+            this.morphT = Math.min(1, this.morphT + 0.11);
+            dirty = true;
+          }
+
           if (Math.abs(this.currentFill - this.targetFill) > 0.002) {
             this.currentFill += (this.targetFill - this.currentFill) * 0.14;
             dirty = true;
@@ -1865,31 +1931,14 @@
       requestAnimationFrame(tick);
     }
 
-    traceVessel(ctx, cx, glass) {
+    traceMorphedVessel(ctx, p) {
+      const midY = (p.topY + p.botY) * 0.5;
       ctx.beginPath();
-      if (glass === 'Pilsner / Tulip') {
-        ctx.moveTo(cx - 16, 20);
-        ctx.lineTo(cx + 22, 20);
-        ctx.quadraticCurveTo(cx + 18, 60, cx + 10, 90);
-        ctx.lineTo(cx - 10, 90);
-        ctx.quadraticCurveTo(cx - 14, 60, cx - 16, 20);
-      } else if (glass === 'Weizen / Snifter') {
-        ctx.moveTo(cx - 22, 20);
-        ctx.lineTo(cx + 22, 20);
-        ctx.bezierCurveTo(cx + 28, 50, cx + 22, 78, cx + 6, 84);
-        ctx.lineTo(cx - 6, 84);
-        ctx.bezierCurveTo(cx - 22, 78, cx - 28, 50, cx - 22, 20);
-      } else if (glass === 'Stein / Goblet') {
-        ctx.moveTo(cx - 24, 24);
-        ctx.lineTo(cx + 24, 24);
-        ctx.lineTo(cx + 21, 98);
-        ctx.lineTo(cx - 21, 98);
-      } else {
-        ctx.moveTo(cx - 22, 22);
-        ctx.lineTo(cx + 22, 22);
-        ctx.lineTo(cx + 17, 98);
-        ctx.lineTo(cx - 17, 98);
-      }
+      ctx.moveTo(p.topLeftX, p.topY);
+      ctx.lineTo(p.topRightX, p.topY);
+      ctx.quadraticCurveTo(p.topRightX + p.bulge, midY, p.botRightX, p.botY);
+      ctx.lineTo(p.botLeftX, p.botY);
+      ctx.quadraticCurveTo(p.topLeftX - p.bulge, midY, p.topLeftX, p.topY);
       ctx.closePath();
     }
 
@@ -1901,42 +1950,53 @@
       const cx = w * 0.5;
       ctx.clearRect(0, 0, w, h);
 
-      const g = this.glass;
-      const isStemmed = (g === 'Pilsner / Tulip' || g === 'Weizen / Snifter');
-      const topY = g === 'Pilsner / Tulip' ? 20 : g === 'Weizen / Snifter' ? 20 : g === 'Stein / Goblet' ? 24 : 22;
-      const botY = isStemmed ? 88 : 98;
-      const vesselH = botY - topY;
+      const sA = this.getShapeParams(this.prevGlass, cx);
+      const sB = this.getShapeParams(this.glass, cx);
+      const p = this.lerpShape(sA, sB, this.morphT);
+      const vesselH = Math.max(10, p.botY - p.topY);
 
       ctx.save();
       ctx.strokeStyle = 'rgba(200, 205, 220, 0.58)';
-      ctx.fillStyle = 'rgba(200, 205, 220, 0.14)';
+      ctx.fillStyle = 'rgba(200, 205, 220, 0.12)';
       ctx.lineWidth = 1.6;
 
-      if (isStemmed) {
-        ctx.fillRect(cx - 2.5, botY, 5, 106 - botY);
+      if (p.stemmedAlpha > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = p.stemmedAlpha;
+        ctx.fillRect(cx - 2.5, p.botY, 5, 106 - p.botY);
         ctx.beginPath();
         ctx.ellipse(cx, 106, 18, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-      } else {
-        const hw = g === 'Stein / Goblet' ? 21 : 17;
-        ctx.fillRect(cx - hw, botY, hw * 2, 5);
+        ctx.restore();
       }
 
-      if (g === 'Stein / Goblet') {
+      const baseAlpha = Math.max(0, 1 - p.stemmedAlpha);
+      if (baseAlpha > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = baseAlpha;
+        const hw = (p.botRightX - p.botLeftX) * 0.5;
+        ctx.fillRect(cx - hw, p.botY, hw * 2, 4.5);
+        ctx.restore();
+      }
+
+      if (p.handleAlpha > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = p.handleAlpha;
         ctx.beginPath();
-        ctx.moveTo(cx + 24, 34);
-        ctx.bezierCurveTo(cx + 38, 34, cx + 38, 84, cx + 21, 86);
+        ctx.moveTo(p.topRightX, p.topY + 10);
+        ctx.bezierCurveTo(p.topRightX + 15, p.topY + 10, p.topRightX + 15, p.botY - 12, p.botRightX, p.botY - 12);
         ctx.stroke();
+        ctx.restore();
       }
 
-      this.traceVessel(ctx, cx, g);
+      this.traceMorphedVessel(ctx, p);
       ctx.save();
       ctx.clip();
 
       if (this.beerHex && this.currentFill > 0) {
         const liqH = vesselH * this.currentFill;
-        const liqTop = botY - liqH;
+        const liqTop = p.botY - liqH;
         ctx.fillStyle = this.beerHex;
         ctx.globalAlpha = 0.92;
         ctx.fillRect(0, liqTop, w, liqH + 4);
@@ -1948,7 +2008,7 @@
           for (let i = 0; i < this.bubbles.length; i++) {
             const b = this.bubbles[i];
             const sway = this.reducedMotion ? 0 : Math.sin(b.phase) * 1.4;
-            const bx = (cx - 17) + b.x * 34 + sway;
+            const bx = (cx - 15) + b.x * 30 + sway;
             const by = liqTop + b.y * Math.max(6, liqH - 2);
             ctx.beginPath();
             ctx.arc(bx, by, b.r, 0, Math.PI * 2);
@@ -1977,7 +2037,7 @@
           ctx.fillStyle = this.foamHex;
           ctx.fillRect(0, liqTop - fh + 1, w, fh + 1);
           ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-          ctx.fillRect(cx - 14, liqTop + 1, 3, Math.min(12, liqH * 0.35));
+          ctx.fillRect(cx - 12, liqTop + 1, 3, Math.min(12, liqH * 0.35));
         }
       }
 
@@ -1986,7 +2046,7 @@
       // Animated pour stream from upper right into glass
       if (!this.reducedMotion && this.pourTimer > 0) {
         const dropAlpha = clamp(this.pourTimer / 22, 0.25, 0.95);
-        const destY = this.beerHex && this.currentFill > 0 ? (botY - vesselH * this.currentFill) : (botY - 12);
+        const destY = this.beerHex && this.currentFill > 0 ? (p.botY - vesselH * this.currentFill) : (p.botY - 12);
         ctx.save();
         ctx.strokeStyle = this.pourColor;
         ctx.globalAlpha = dropAlpha;
@@ -1994,7 +2054,7 @@
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(cx + 22, 3);
-        ctx.quadraticCurveTo(cx + 10, (topY + destY) * 0.45, cx - 3, destY);
+        ctx.quadraticCurveTo(cx + 10, (p.topY + destY) * 0.45, cx - 3, destY);
         ctx.stroke();
         ctx.restore();
       }
@@ -2016,7 +2076,7 @@
         }
       }
 
-      this.traceVessel(ctx, cx, g);
+      this.traceMorphedVessel(ctx, p);
       ctx.strokeStyle = 'rgba(220, 225, 240, 0.72)';
       ctx.lineWidth = 1.8;
       ctx.stroke();
@@ -2347,7 +2407,9 @@
     }
     setText('lbl-spec-status', state.evaluated ? `${correctCount}/6` : `${filledCount}/6`);
 
-    const chosenGlass = state.selections.glass || s.glass;
+    // Generic silhouette until player explicitly selects glassware in Category 1
+    const hasPickedGlass = !!state.selections.glass;
+    const displayGlass = hasPickedGlass ? state.selections.glass : 'Generic Glass';
     const chosenProcess = state.selections.process || '';
     const hasGrain = !!(state.selections.baseGrain || state.selections.specialtyMalt || state.selections.hops);
     const fillRatio = clamp((filledCount / 6) * 0.82, hasGrain ? 0.36 : 0, 0.82);
@@ -2355,7 +2417,7 @@
     if (beerCanvasRenderer) {
       beerCanvasRenderer.setReducedMotion(state.reducedMotion);
       beerCanvasRenderer.updateState({
-        glass: chosenGlass,
+        glass: displayGlass,
         beerHex: hasGrain ? s.hex : null,
         foamHex: s.foamHex,
         fillRatio,
@@ -2363,7 +2425,7 @@
         bubbly: !state.reducedMotion
       });
     }
-    setText('lbl-glass-caption', state.selections.glass ? chosenGlass.toUpperCase() : 'SELECT GLASS');
+    setText('lbl-glass-caption', hasPickedGlass ? state.selections.glass.toUpperCase() : 'SELECT GLASS');
 
     // HUD Pills
     const stageStr = state.mode === 'freepour' ? '∞' : state.mode === 'daily' ? 'D' : String(state.stage);
