@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-obsidian">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Anagram: Craft Beer Brewing & Style Lab</title>
+<style>
+  /* ================= 4 DARK / STUDIO THEMES ================= */
+  :root,
+  body.theme-obsidian, html.theme-obsidian body {
+    --bg-canvas: #090b10;
+    --bg-pattern: rgba(229, 184, 75, 0.045);
+    --card-paper: #121622;
+    --glass-bg: rgba(21, 26, 39, 0.96);
+    --glass-border: rgba(229, 184, 75, 0.24);
+    --ink-primary: #f6f4ee;
+    --ink-muted: #98a2b3;
+    --accent-gold: #e5b84b;
+    --accent-teal: #2dd4bf;
+    --accent-crimson: #fb7185;
+    --station-bg: #0d111a;
+    --station-rim: rgba(229, 184, 75, 0.34);
+  }
+
+  body.theme-copper, html.theme-copper body {
+    --bg-canvas: #120906;
+    --bg-pattern: rgba(251, 146, 60, 0.05);
+    --card-paper: #20110c;
+    --glass-bg: rgba(38, 20, 14, 0.96);
+    --glass-border: rgba(251, 146, 60, 0.28);
+    --ink-primary: #fff7ed;
+    --ink-muted: #c29d84;
+    --accent-gold: #fb923c;
+    --accent-teal: #fbbf24;
+    --accent-crimson: #fb7185;
+    --station-bg: #180c08;
+    --station-rim: rgba(251, 146, 60, 0.38);
+  }
+
+  body.theme-cellar, html.theme-cellar body {
+    --bg-canvas: #07120e;
+    --bg-pattern: rgba(52, 211, 153, 0.045);
+    --card-paper: #0f201a;
+    --glass-bg: rgba(17, 35, 29, 0.96);
+    --glass-border: rgba(52, 211, 153, 0.28);
+    --ink-primary: #ecfdf5;
+    --ink-muted: #8ab5a4;
+    --accent-gold: #eab308;
+    --accent-teal: #34d399;
+    --accent-crimson: #fb7185;
+    --station-bg: #0b1813;
+    --station-rim: rgba(52, 211, 153, 0.36);
+  }
+
+  body.theme-kiln, html.theme-kiln body {
+    --bg-canvas: #090d16;
+    --bg-pattern: rgba(250, 204, 21, 0.045);
+    --card-paper: #121929;
+    --glass-bg: rgba(20, 28, 46, 0.96);
+    --glass-border: rgba(250, 204, 21, 0.26);
+    --ink-primary: #f8fafc;
+    --ink-muted: #94a3b8;
+    --accent-gold: #facc15;
+    --accent-teal: #38bdf8;
+    --accent-crimson: #fb7185;
+    --station-bg: #0d1320;
+    --station-rim: rgba(250, 204, 21, 0.36);
+  }
+
+  body.reduced-motion *,
+  body.reduced-motion *::before,
+  body.reduced-motion *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(45deg, var(--bg-pattern) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--bg-pattern) 25%, transparent 25%);
+    background-size: 24px 24px;
+    color: var(--ink-primary);
+  }
+
+  #boot-error {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 9999;
+    background: #991b1b;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Generous bottom clearance for mobile navigation/gesture bars */
+  #app {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(80px, calc(env(safe-area-inset-bottom, 30px) + 56px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+
+  svg.ic {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  /* ================= 1. SINGLE-ROW TOP HUD ================= */
+  #top-hud {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-icon-btn {
+    position: relative;
+    width: 38px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  }
+  .hud-icon-btn:active { transform: scale(0.93); }
+
+  .menu-notify-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    border: 1.5px solid var(--card-paper);
+    display: none;
+  }
+  .menu-notify-dot.active { display: block; }
+
+  .hud-center {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hud-pill {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--ink-primary);
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 800;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  }
+  .hud-pill svg.ic { width: 14px; height: 14px; }
+  .hud-pill.gold { color: var(--accent-gold); }
+  .hud-pill.streak-hot { border-color: rgba(229, 184, 75, 0.65); color: var(--accent-gold); }
+  .hud-pill.rush { display: none; color: var(--accent-crimson); }
+  .hud-pill.rush.active { display: inline-flex; }
+
+  @media (max-width: 380px) {
+    .hud-pill { padding: 0 6px; font-size: 11px; height: 32px; gap: 3px; }
+    .hud-icon-btn { width: 34px; height: 32px; }
+  }
+
+  /* ================= 2. BATCH TICKET & LIVE BREW VESSEL ================= */
+  .order-stage-card {
+    width: 100%;
+    border-radius: 18px;
+    background: var(--card-paper);
+    border: 1.5px solid var(--glass-border);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 122px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .ticket-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ticket-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .style-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .family-badge {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    background: rgba(229, 184, 75, 0.18);
+    color: var(--accent-gold);
+    border: 1px solid rgba(229, 184, 75, 0.4);
+  }
+  .family-badge.special {
+    background: rgba(45, 212, 191, 0.18);
+    color: var(--accent-teal);
+    border-color: rgba(45, 212, 191, 0.4);
+  }
+
+  .target-swatch-strip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+  }
+
+  .target-srm-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .tasting-clue-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .tele-pill {
+    padding: 3px 6px;
+    border-radius: 8px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tele-pill strong { color: var(--ink-primary); }
+
+  .spec-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .spec-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .spec-dot {
+    width: 16px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    transition: background-color 0.2s ease;
+  }
+  .spec-dot.filled { background: var(--accent-gold); }
+  .spec-dot.verified { background: var(--accent-teal); }
+
+  .spec-status-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    white-space: nowrap;
+  }
+
+  /* Animated Beer Glass Preview Box */
+  .glass-preview-box {
+    position: relative;
+    border-radius: 14px;
+    background: var(--station-bg);
+    border: 1px solid var(--station-rim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 124px;
+  }
+
+  #beerCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .glass-caption {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    background: rgba(9, 11, 16, 0.76);
+    padding: 2px 4px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  /* ================= 3. 6-CATEGORY BREWING WORKBENCH ================= */
+  .crafting-grid {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .cat-block {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--card-paper);
+    border: 1px solid var(--glass-border);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.2s ease;
+  }
+  .cat-block.cat-correct {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+  }
+  .cat-block.cat-wrong {
+    border-color: var(--accent-crimson);
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cat-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+  .cat-title svg.ic { width: 13px; height: 13px; color: var(--accent-gold); }
+
+  .cat-selected-lbl {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 58%;
+  }
+
+  .opt-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .opt-row.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .opt-row.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .opt-btn {
+    position: relative;
+    min-height: 36px;
+    padding: 5px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--station-bg);
+    color: var(--ink-primary);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .opt-btn:active:not(:disabled) { transform: scale(0.95); }
+  .opt-btn.selected {
+    border-color: var(--accent-gold);
+    background: rgba(229, 184, 75, 0.18);
+    color: var(--accent-gold);
+    box-shadow: 0 2px 8px rgba(229, 184, 75, 0.22);
+  }
+  .opt-btn.eliminated {
+    opacity: 0.25;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+  .opt-btn.reveal-correct {
+    border-color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.2);
+    color: var(--accent-teal);
+  }
+  .opt-btn.reveal-wrong {
+    border-color: var(--accent-crimson);
+    background: rgba(251, 113, 133, 0.2);
+    color: var(--accent-crimson);
+  }
+
+  /* ================= 4. BREW HINT, PROCESS ACTION & TAP BAR ================= */
+  .technique-action-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 42px 42px 1fr 1.25fr;
+    gap: 7px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tool-circle-btn {
+    position: relative;
+    width: 42px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .tool-circle-btn:active:not(:disabled) { transform: scale(0.93); }
+  .tool-circle-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .coin-pip {
+    position: absolute;
+    bottom: -4px;
+    right: -3px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: #121520;
+    color: var(--accent-gold);
+    border: 1px solid rgba(229, 184, 75, 0.45);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  .technique-btn {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 13px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .technique-btn:active:not(:disabled) { transform: scale(0.95); }
+  .technique-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .technique-btn.performed {
+    border-color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.16);
+    color: var(--accent-teal);
+  }
+  .technique-btn.anim-boil {
+    animation: kettlePulse 0.4s ease;
+  }
+  @keyframes kettlePulse {
+    0%, 100% { transform: scale(1); }
+    30% { transform: scale(1.04) translateY(-2px); }
+    65% { transform: scale(0.98) translateY(1px); }
+  }
+
+  .serve-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.36);
+    transition: transform 0.12s ease, opacity 0.16s ease;
+  }
+  .serve-btn:active:not(:disabled) { transform: scale(0.96); }
+  .serve-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .serve-btn.ready {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.42);
+  }
+
+  /* ================= 5. SLIDE-OUT 3-LINE (≡) DRAWER ================= */
+  #drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 14, 0.68);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  #menu-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(88vw, 356px);
+    background: var(--card-paper);
+    color: var(--ink-primary);
+    z-index: 100;
+    transform: translateX(-104%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.55);
+    border-right: 1px solid var(--glass-border);
+    padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(54px, calc(env(safe-area-inset-bottom, 26px) + 28px));
+    overflow-y: auto;
+    gap: 14px;
+  }
+  #menu-drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 10px;
+  }
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sec-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .rank-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .xp-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal));
+    transition: width 0.3s ease;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .choice-card {
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .choice-card.active {
+    border-color: var(--accent-gold);
+    background: rgba(229, 184, 75, 0.16);
+    color: var(--accent-gold);
+  }
+
+  .primary-drawer-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .primary-drawer-btn.accent {
+    background: rgba(229, 184, 75, 0.16);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  .seed-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .seed-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    user-select: text;
+  }
+  .seed-mini-btn {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .quest-item {
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .quest-claim-btn {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent-gold);
+    color: #11131a;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .quest-claim-btn:disabled {
+    background: rgba(148, 163, 184, 0.2);
+    color: var(--ink-muted);
+    cursor: default;
+  }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .ach-badge {
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.45;
+  }
+  .ach-badge.unlocked {
+    opacity: 1;
+    border-color: var(--accent-gold);
+  }
+
+  /* ================= 6. STYLE GUIDE MODAL & SINGLE SPEC SHEET ================= */
+  .overlay-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 14, 0.78);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .overlay-modal.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    border-radius: 22px;
+    background: var(--card-paper);
+    color: var(--ink-primary);
+    padding: 18px 16px;
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65);
+    border: 1.5px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow: hidden;
+  }
+
+  .modal-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ref-search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--station-bg);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    user-select: text;
+  }
+
+  .ref-filter-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .ref-scroll-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+
+  .ref-entry-card {
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--station-bg);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.16s ease;
+  }
+  .ref-entry-card:hover { border-color: var(--accent-gold); }
+  .ref-entry-card.locked-entry { opacity: 0.74; }
+
+  .ref-entry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ref-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    flex-shrink: 0;
+  }
+
+  .pct-bar-stack {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(148, 163, 184, 0.16);
+  }
+  .pct-seg { height: 100%; }
+
+  .pct-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pct-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+  }
+
+  .spec-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .spec-detail-cell {
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--station-bg);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .spec-detail-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .spec-detail-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 26px;
+    color: rgba(148, 163, 184, 0.25);
+  }
+  .stars-row .lit { color: #fbbf24; }
+
+  .modal-actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .modal-btn {
+    flex: 1;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--ink-primary);
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .modal-btn.primary {
+    background: var(--accent-gold);
+    color: #141008;
+    border: none;
+  }
+  .modal-btn.teal {
+    background: rgba(45, 212, 191, 0.18);
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+  }
+
+  #toast-pill {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(14, 17, 26, 0.96);
+    color: #fff;
+    border: 1px solid var(--glass-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 160;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  #toast-pill.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body class="theme-obsidian">
+<div id="boot-error"></div>
+<div id="toast-pill"></div>
+
+<div id="app">
+  <!-- 1. MINIMALIST SINGLE-ROW TOP HUD -->
+  <header id="top-hud">
+    <button id="btn-menu" class="hud-icon-btn" aria-label="Menu">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <span id="menu-dot" class="menu-notify-dot"></span>
+    </button>
+
+    <div class="hud-center">
+      <div class="hud-pill" id="pill-stage">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+        <span id="hud-stage-val">1</span>
+      </div>
+      <div class="hud-pill gold" id="pill-tips">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>
+        <span id="hud-tips-val">120</span>
+      </div>
+      <div class="hud-pill" id="pill-streak">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-2-8-1.5 1.5-2 3-2 3s-.5-3-3-5z"/></svg>
+        <span id="hud-streak-val">1.0×</span>
+      </div>
+      <div class="hud-pill rush" id="pill-rush">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span id="hud-rush-val">90s</span>
+      </div>
+    </div>
+
+    <button id="btn-open-ref" class="hud-icon-btn" aria-label="Style & Recipe Guide">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </button>
+  </header>
+
+  <!-- 2. BATCH TICKET & LIVE BREW VESSEL -->
+  <section class="order-stage-card">
+    <div class="ticket-info">
+      <div class="ticket-top-row">
+        <div id="lbl-style-name" class="style-title">West Coast IPA</div>
+        <span id="badge-style-family" class="family-badge">IPA & PALE</span>
+      </div>
+
+      <div class="target-swatch-strip">
+        <span id="target-srm-box" class="target-srm-box"></span>
+        <div id="lbl-tasting-clue" class="tasting-clue-text">Crisp pine & grapefruit bitterness over a dry pale malt backbone</div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="tele-pill">SRM <strong id="lbl-tele-srm">8</strong></div>
+        <div class="tele-pill">IBU <strong id="lbl-tele-ibu">62</strong></div>
+        <div class="tele-pill"><strong id="lbl-tele-abv">6.8%</strong></div>
+      </div>
+
+      <div class="spec-progress-row">
+        <div id="spec-dots" class="spec-dots">
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+          <span class="spec-dot"></span>
+        </div>
+        <span id="lbl-spec-status" class="spec-status-pill">0 / 6 Specs</span>
+      </div>
+    </div>
+
+    <div id="glass-preview-box" class="glass-preview-box">
+      <canvas id="beerCanvas"></canvas>
+      <div id="lbl-glass-caption" class="glass-caption">SELECT GLASS</div>
+    </div>
+  </section>
+
+  <!-- 3. 6-CATEGORY BREWING WORKBENCH (4 OPTIONS MAX, <4 WHEN APPLICABLE) -->
+  <main id="crafting-grid" class="crafting-grid"></main>
+
+  <!-- 4. BREW HINT, PROCESS STEP ACTION & TAP BAR -->
+  <footer class="technique-action-bar">
+    <button id="btn-hint" class="tool-circle-btn" aria-label="Brew Hint (Eliminate 2 wrong choices)">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="coin-pip">20</span>
+    </button>
+
+    <button id="btn-clear-specs" class="tool-circle-btn" aria-label="Clear Selections">
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    </button>
+
+    <button id="btn-technique" class="technique-btn" disabled>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 2v6M8 6l4 4 4-4"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>
+      <span id="lbl-technique-btn">Pick Process</span>
+    </button>
+
+    <button id="btn-serve" class="serve-btn" disabled>
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="lbl-serve-btn">Tap Draft</span>
+    </button>
+  </footer>
+</div>
+
+<!-- 5. SLIDE-OUT 3-LINE (≡) DRAWER -->
+<div id="drawer-backdrop"></div>
+<aside id="menu-drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Anagram Brewhouse</span>
+    <button id="btn-close-drawer" class="drawer-close" aria-label="Close">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Brewer Rank & XP -->
+  <div class="drawer-section">
+    <div class="rank-card">
+      <div class="rank-row">
+        <span id="lbl-rank-name">Cellar Hand</span>
+        <span id="lbl-rank-xp">0 XP</span>
+      </div>
+      <div class="xp-track"><div id="xp-bar-fill" class="xp-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Style & Recipe Guide Launcher -->
+  <div class="drawer-section">
+    <button id="btn-drawer-ref" class="primary-drawer-btn accent">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Style & Recipe Guide (<span id="lbl-unlocked-count">0</span>/48)</span>
+    </button>
+  </div>
+
+  <!-- Game Modes -->
+  <div class="drawer-section">
+    <div class="sec-label">Game Mode</div>
+    <div class="grid-2" id="mode-grid">
+      <button class="choice-card active" data-mode="shift">Brew Shift</button>
+      <button class="choice-card" data-mode="freepour">Free Mash</button>
+      <button class="choice-card" data-mode="rush">Taproom Rush 90s</button>
+      <button class="choice-card" data-mode="daily">Daily Batch</button>
+    </div>
+    <button id="btn-reroll" class="primary-drawer-btn">
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <span>Deal New Brew Ticket</span>
+    </button>
+  </div>
+
+  <!-- Style Filter -->
+  <div class="drawer-section">
+    <div class="sec-label">Style Deck Filter</div>
+    <div class="grid-3" id="filter-grid">
+      <button class="choice-card active" data-filter="all">All (48)</button>
+      <button class="choice-card" data-filter="core">Core Ales & Lagers</button>
+      <button class="choice-card" data-filter="specialty">Sour & Specialty</button>
+    </div>
+  </div>
+
+  <!-- 4 Dark / Studio Themes -->
+  <div class="drawer-section">
+    <div class="sec-label">Brewhouse Theme (4 Themes)</div>
+    <div class="grid-2" id="theme-grid">
+      <button class="choice-card active" data-theme="theme-obsidian">Brewery Obsidian</button>
+      <button class="choice-card" data-theme="theme-copper">Copper Kettle</button>
+      <button class="choice-card" data-theme="theme-cellar">Emerald Cellar</button>
+      <button class="choice-card" data-theme="theme-kiln">Amber Kiln</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="drawer-section">
+    <div class="sec-label">Brew Settings</div>
+    <div class="grid-2">
+      <button id="btn-toggle-sound" class="choice-card active">Sound FX: <span id="lbl-sound">On</span></button>
+      <button id="btn-toggle-haptics" class="choice-card active">Brew Anim: <span id="lbl-haptics">On</span></button>
+      <button id="btn-toggle-clues" class="choice-card active">Tasting Clues: <span id="lbl-clues">On</span></button>
+      <button id="btn-reset-progress" class="choice-card">Reset Progress</button>
+    </div>
+  </div>
+
+  <!-- Batch Seed -->
+  <div class="drawer-section">
+    <div class="sec-label">Batch Seed</div>
+    <div class="seed-box">
+      <input id="seed-input" class="seed-input" type="text" maxlength="24" placeholder="ANG-..." />
+      <button id="btn-copy-seed" class="seed-mini-btn">Copy</button>
+      <button id="btn-load-seed" class="seed-mini-btn">Load</button>
+    </div>
+  </div>
+
+  <!-- Session Bounties -->
+  <div class="drawer-section">
+    <div class="sec-label">Session Bounties</div>
+    <div id="quests-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+  <!-- Achievements -->
+  <div class="drawer-section">
+    <div class="sec-label">Brewer Badges (<span id="lbl-ach-count">0/12</span>)</div>
+    <div id="ach-grid" class="ach-grid"></div>
+  </div>
+</aside>
+
+<!-- 6. POST-SOLVE RESULT MODAL (WITH DIRECT STYLE SPEC ACCESS) -->
+<div id="result-modal" class="overlay-modal">
+  <div class="modal-card" style="max-width:360px;text-align:center;">
+    <div id="res-title" style="font-size:18px;font-weight:900;">West Coast IPA Tapped!</div>
+    <div id="res-stars" class="stars-row">
+      <span>★</span><span>★</span><span>★</span>
+    </div>
+    <div id="res-score" style="font-size:24px;font-weight:900;color:var(--accent-teal);">100% Spec Match</div>
+    <div id="res-breakdown" style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">6 / 6 Brew Specs Verified · Standard Mash & Dry-Hop</div>
+    <div id="res-reward" style="font-size:13px;font-weight:800;color:var(--accent-gold);">+$45 Tips • +60 XP</div>
+    <div class="modal-actions">
+      <button id="btn-res-spec" class="modal-btn teal">Open Style Spec</button>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-res-retry" class="modal-btn">Re-Brew</button>
+      <button id="btn-res-next" class="modal-btn primary">Next Batch</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. STYLE & RECIPE GUIDE MODAL (ALL 48 STYLES + PERCENTAGE BREAKDOWN) -->
+<div id="refbook-modal" class="overlay-modal">
+  <div class="modal-card">
+    <div class="modal-top-bar">
+      <span style="font-size:15px;font-weight:900;">Anagram Style & Recipe Guide</span>
+      <button id="btn-close-refbook" class="drawer-close" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input id="ref-search-input" class="ref-search-input" type="search" placeholder="Search 48 craft beer styles, malts, hops & yeast..." />
+    <div class="ref-filter-row" id="ref-filter-row">
+      <button class="choice-card active" data-rfilter="all">All (48)</button>
+      <button class="choice-card" data-rfilter="core">Core</button>
+      <button class="choice-card" data-rfilter="specialty">Specialty</button>
+      <button class="choice-card" data-rfilter="solved">Solved</button>
+    </div>
+    <div id="ref-scroll-list" class="ref-scroll-list"></div>
+  </div>
+</div>
+
+<!-- 8. SINGLE STYLE SPEC SHEET MODAL (PERCENTAGES + BREW PROCESS) -->
+<div id="spec-sheet-modal" class="overlay-modal" style="z-index:130;">
+  <div class="modal-card" style="max-width:390px;">
+    <div class="modal-top-bar">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span id="sheet-swatch" class="ref-swatch"></span>
+        <span id="sheet-title" style="font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">West Coast IPA</span>
+      </div>
+      <button id="btn-close-sheet" class="drawer-close" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span id="sheet-family" class="family-badge">IPA & PALE</span>
+      <span id="sheet-stats" style="font-size:11px;font-weight:800;color:var(--ink-muted);">8 SRM · 62 IBU · 6.8% ABV</span>
+    </div>
+
+    <div class="spec-detail-grid">
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Glassware</span>
+        <span id="sheet-glass" class="spec-detail-val">Pint / Nonic</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Body & Gravity</span>
+        <span id="sheet-body" class="spec-detail-val">Medium-Dry</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Brew Process</span>
+        <span id="sheet-process" class="spec-detail-val">Standard Mash & Dry-Hop</span>
+      </div>
+      <div class="spec-detail-cell">
+        <span class="spec-detail-lbl">Yeast Strain</span>
+        <span id="sheet-yeast" class="spec-detail-val">American Ale Yeast</span>
+      </div>
+    </div>
+
+    <div class="sec-label">Grist & Hop Bill Breakdown (% Share)</div>
+    <div id="sheet-pct-bar" class="pct-bar-stack"></div>
+    <div id="sheet-pct-list" class="pct-legend-list"></div>
+
+    <div id="sheet-notes" style="font-size:11.5px;color:var(--ink-muted);line-height:1.35;"></div>
+
+    <div class="modal-actions">
+      <button id="btn-sheet-practice" class="modal-btn primary">Brew This Style</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==================== SAFE DOM HELPERS ==================== */
+  const byId = id => document.getElementById(id);
+  const setText = (id, val) => { const el = byId(id); if (el) el.textContent = val; };
+  const setStyle = (id, prop, val) => { const el = byId(id); if (el) el.style[prop] = val; };
+
+  function showBootError(msg) {
+    const box = byId('boot-error');
+    if (box) {
+      box.style.display = 'block';
+      box.textContent = 'Anagram Notice: ' + msg;
+    }
+  }
+
+  function createSeededRng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function() {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function generateSeedCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'ANG-';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* ==================== 1. 6 BREWING CATEGORIES & OPTION POOLS ==================== */
+  // Brew Process intentionally has ONLY 3 options (<4 options -> show only those 3)
+  const CATEGORY_DEFS = [
+    {
+      key: 'glass',
+      label: '1. Glassware',
+      icon: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>',
+      pool: ['Pilsner / Tulip', 'Pint / Nonic', 'Weizen / Snifter', 'Stein / Goblet']
+    },
+    {
+      key: 'baseGrain',
+      label: '2. Base Grain / Malt',
+      icon: '<path d="M12 22V8"/><path d="M5 12c0-4 3-7 7-7s7 3 7 7"/><path d="M7 16c0-3 2-5 5-5s5 2 5 5"/>',
+      pool: ['Pilsner Malt', 'Pale Ale Malt', 'Munich Malt', 'Wheat Malt']
+    },
+    {
+      key: 'specialtyMalt',
+      label: '3. Specialty / Adjunct',
+      icon: '<rect x="4" y="5" width="16" height="14" rx="3"/><line x1="4" y1="12" x2="20" y2="12"/>',
+      pool: ['Caramel / Crystal', 'Roasted Barley / Black', 'Flaked Oats / Rye', 'None / Pure Malt']
+    },
+    {
+      key: 'hops',
+      label: '4. Hops & Botanicals',
+      icon: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+      pool: ['Noble / Saaz Hops', 'Citrus / Cascade Hops', 'Tropical / Mosaic Hops', 'Spices / Fruit / None']
+    },
+    {
+      key: 'yeast',
+      label: '5. Yeast Strain',
+      icon: '<circle cx="9" cy="10" r="3"/><circle cx="15" cy="14" r="3.5"/><circle cx="14" cy="7" r="2"/>',
+      pool: ['Clean Lager Yeast', 'American Ale Yeast', 'Belgian / Saison Yeast', 'Hefeweizen / Tart Yeast']
+    },
+    {
+      key: 'process',
+      label: '6. Brew Process (3)',
+      icon: '<path d="M12 2v6M8 6l4 4 4-4"/><rect x="5" y="11" width="14" height="10" rx="3"/>',
+      pool: ['Decoction & Cold Lager', 'Standard Mash & Dry-Hop', 'Warm Kettle & Condition']
+    }
+  ];
+
+  /* ==================== 2. 48 CRAFT BEER STYLES DATABASE ==================== */
+  // Fields: [id, name, categoryType, family, glass, baseGrain, specialtyMalt, hops, yeast, process, srm, ibu, abv, body, hex, foamHex, pctList, notes]
+  const RAW_STYLES = [
+    // Core Ales & Lagers (32)
+    ['czech_pilsner', 'Czech Pale Pilsner', 'core', 'Lagers & Pilsners', 'Pilsner / Tulip', 'Pilsner Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 4, 38, '4.6%', 'Crisp & Malty', '#f6c844', '#fffdf5', [['Pilsner Malt',76,'#eab308'],['Saaz Hop Additions',14,'#65a30d'],['Cold Lager Conditioning',10,'#38bdf8']], 'Spicy floral Saaz hop snap balanced by decoction-milled Bohemian pilsner malt.'],
+    ['german_pils', 'German Pilsner', 'core', 'Lagers & Pilsners', 'Pilsner / Tulip', 'Pilsner Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 3, 42, '4.8%', 'Dry & Brisk', '#f8d353', '#ffffff', [['German Pilsner Malt',78,'#facc15'],['Noble Hallertau Hops',12,'#4ade80'],['Soft Water & Lager',10,'#7dd3fc']], 'Pale straw clarity with dry minerality and crisp noble hop bitterness.'],
+    ['helles_lager', 'Munich Helles', 'core', 'Lagers & Pilsners', 'Stein / Goblet', 'Pilsner Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 4, 18, '5.0%', 'Soft & Bready', '#f4be37', '#fffbeb', [['Pilsner & Munich Blend',75,'#eab308'],['Soft Munich Water',15,'#93c5fd'],['Light Noble Hops',10,'#84cc16']], 'Bready sweet pilsner malt pillowed by soft water and gentle noble hop balance.'],
+    ['vienna_lager', 'Vienna Amber Lager', 'core', 'Lagers & Pilsners', 'Stein / Goblet', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 11, 24, '5.3%', 'Toasted & Clean', '#d97706', '#fef3c7', [['Vienna & Munich Malt',68,'#d97706'],['Caramel Malt Touch',17,'#b45309'],['Noble Hops & Lager',15,'#84cc16']], 'Copper-amber lager with toasted bread crust and clean lager finish.'],
+    ['marzen_oktoberfest', 'Märzen Oktoberfest', 'core', 'Lagers & Pilsners', 'Stein / Goblet', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 13, 22, '5.8%', 'Rich & Malty', '#c2591b', '#fef3c7', [['Munich Malt Base',62,'#b45309'],['Pilsner & Amber Malt',23,'#d97706'],['Noble Hops & Lager',15,'#65a30d']], 'Festive amber-copper lager showcasing toasted Munich malt and smooth finish.'],
+    ['doppelbock', 'Munich Doppelbock', 'core', 'Lagers & Pilsners', 'Stein / Goblet', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 22, 20, '7.6%', 'Velvety & Rich', '#78350f', '#fde68a', [['Munich Malt Grist',65,'#78350f'],['Dark Caramel & Kiln',22,'#451a03'],['Long Cold Lagering',13,'#38bdf8']], 'Luscious dark-amber bock with dark stone fruit, toasted malt and warming depth.'],
+    ['schwarzbier', 'German Schwarzbier', 'core', 'Lagers & Pilsners', 'Pilsner / Tulip', 'Pilsner Malt', 'Roasted Barley / Black', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 28, 28, '4.9%', 'Roasty & Crisp', '#27150c', '#e7e5e4', [['Pilsner Malt Base',66,'#eab308'],['Debittered Black Malt',19,'#292524'],['Noble Hops & Lager',15,'#4ade80']], 'Dark ebony lager that drinks light and crisp with hints of dark cocoa and roast.'],
+    ['kolsch', 'Rheinland Kölsch', 'core', 'Lagers & Pilsners', 'Pilsner / Tulip', 'Pilsner Malt', 'Flaked Oats / Rye', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Warm Kettle & Condition', 5, 25, '4.9%', 'Delicate & Crisp', '#f7d147', '#ffffff', [['Pilsner Malt',72,'#fde047'],['Wheat & Rye Touch',14,'#fef08a'],['Noble Hops & Cold Rest',14,'#84cc16']], 'Subtle fruitiness from cool ale fermentation followed by cold cellar conditioning.'],
+
+    ['hefeweizen', 'Bavarian Hefeweizen', 'core', 'Wheat & Belgian Ales', 'Weizen / Snifter', 'Wheat Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 5, 13, '5.2%', 'Cloudy & Plush', '#f3b736', '#fffdf7', [['Malted Wheat',58,'#fde047'],['Pilsner Barley Malt',30,'#eab308'],['Hefe Yeast & Noble',12,'#84cc16']], 'Unfiltered golden wheat ale bursting with banana-clove aromatics and creamy foam.'],
+    ['witbier', 'Belgian Witbier', 'core', 'Wheat & Belgian Ales', 'Weizen / Snifter', 'Wheat Malt', 'Flaked Oats / Rye', 'Spices / Fruit / None', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 4, 15, '5.0%', 'Zesty & Cloudy', '#f5c84c', '#ffffff', [['Unmalted Wheat & Oats',54,'#fef08a'],['Pilsner Malt',30,'#eab308'],['Coriander & Orange Peel',16,'#fb923c']], 'Pale spiced wheat beer bright with coriander seed, bitter orange peel and soft oats.'],
+    ['saison_farmhouse', 'Farmhouse Saison', 'core', 'Wheat & Belgian Ales', 'Weizen / Snifter', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Spices / Fruit / None', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 6, 30, '6.4%', 'Dry & Peppery', '#eab308', '#fef9c3', [['Pale & Pilsner Malt',66,'#facc15'],['Wheat & Rye Flakes',18,'#fde68a'],['Peppery Saison & Spice',16,'#4ade80']], 'Effervescent Belgian farmhouse ale with white pepper, citrus zest and dry finish.'],
+    ['dubbel_abbey', 'Belgian Dubbel', 'core', 'Wheat & Belgian Ales', 'Stein / Goblet', 'Pale Ale Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 17, 20, '7.0%', 'Plum & Caramel', '#854d0e', '#fef3c7', [['Pale & Munich Malt',62,'#b45309'],['Dark Candi & Caramel',24,'#78350f'],['Trappist Yeast & Hops',14,'#84cc16']], 'Mahogany abbey ale layered with raisin, fig, toffee and warm Belgian yeast spice.'],
+    ['tripel_abbey', 'Belgian Tripel', 'core', 'Wheat & Belgian Ales', 'Weizen / Snifter', 'Pilsner Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 6, 28, '8.6%', 'Golden & Dry', '#eab308', '#fffbeb', [['Belgian Pilsner Malt',72,'#fde047'],['Candi Sugar Boost',16,'#f59e0b'],['Saaz & Abbey Yeast',12,'#84cc16']], 'Deceptively drinkable golden strong ale with pear ester and spicy hop warmth.'],
+    ['quadrupel', 'Belgian Quadrupel', 'core', 'Wheat & Belgian Ales', 'Weizen / Snifter', 'Munich Malt', 'Caramel / Crystal', 'Spices / Fruit / None', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 24, 24, '10.2%', 'Rich & Dark', '#5c2d0c', '#fde68a', [['Munich & Pale Malt',60,'#78350f'],['Dark Candi & Crystal',26,'#451a03'],['Abbey Yeast & Spice',14,'#d97706']], 'Deep dark strong ale rich with dried plum, brown sugar and warming cellar notes.'],
+    ['american_wheat', 'American Pale Wheat', 'core', 'Wheat & Belgian Ales', 'Pint / Nonic', 'Wheat Malt', 'None / Pure Malt', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 5, 22, '5.1%', 'Clean & Refreshing', '#f2be42', '#ffffff', [['Malted Wheat',55,'#fde047'],['Two-Row Pale Malt',32,'#eab308'],['Cascade Hop & Ale Yeast',13,'#4ade80']], 'Bright, approachable wheat ale with gentle citrus hop aroma and crisp finish.'],
+    ['blonde_ale', 'Golden Blonde Ale', 'core', 'Wheat & Belgian Ales', 'Pint / Nonic', 'Pale Ale Malt', 'None / Pure Malt', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 4, 20, '4.8%', 'Light & Balanced', '#f5c746', '#fffdf7', [['Pale Two-Row Malt',76,'#fde047'],['Light Crystal Touch',10,'#f59e0b'],['Cascade & Ale Yeast',14,'#84cc16']], 'Clean, golden-hued session ale with subtle malt sweetness and mild hop charm.'],
+
+    ['west_coast_ipa', 'West Coast IPA', 'core', 'Pale Ales & IPAs', 'Pint / Nonic', 'Pale Ale Malt', 'None / Pure Malt', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 8, 62, '6.8%', 'Crisp & Resinous', '#e08e1b', '#fef9c3', [['Pale Ale Malt',74,'#f59e0b'],['Citrus C-Hop Additions',16,'#65a30d'],['Dry-Hop & Ale Yeast',10,'#22c55e']], 'Piney and grapefruit-forward IPA with a dry finish and brisk bitterness.'],
+    ['hazy_neipa', 'Hazy New England IPA', 'core', 'Pale Ales & IPAs', 'Weizen / Snifter', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Tropical / Mosaic Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 5, 42, '6.7%', 'Juicy & Pillow-Soft', '#f7be38', '#fffbeb', [['Pale Malt & Flaked Oats',62,'#fde047'],['Tropical Hop Whirlpool',22,'#84cc16'],['Heavy Dry-Hop Charge',16,'#22c55e']], 'Velvety oat-driven haze packed with mango, papaya and tropical hop aromatics.'],
+    ['american_pale_ale', 'American Pale Ale', 'core', 'Pale Ales & IPAs', 'Pint / Nonic', 'Pale Ale Malt', 'Caramel / Crystal', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 7, 36, '5.5%', 'Balanced & Hoppy', '#e69d24', '#fef9c3', [['Pale Malt Base',72,'#f59e0b'],['Light Caramel Malt',12,'#d97706'],['Cascade Hops & Yeast',16,'#65a30d']], 'Classic pine and citrus hop character supported by a clean toasted malt backbone.'],
+    ['double_ipa', 'Imperial Double IPA', 'core', 'Pale Ales & IPAs', 'Pilsner / Tulip', 'Pale Ale Malt', 'None / Pure Malt', 'Tropical / Mosaic Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 9, 78, '8.4%', 'Bold & Aromatic', '#d97706', '#fef3c7', [['High-Gravity Pale Malt',68,'#d97706'],['Tropical & Citrus Hops',20,'#4ade80'],['Double Dry-Hop',12,'#16a34a']], 'Intense tropical and citrus hop profile with assertive bitterness and smooth warmth.'],
+    ['session_ipa', 'Session IPA', 'core', 'Pale Ales & IPAs', 'Pint / Nonic', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Tropical / Mosaic Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 5, 40, '4.5%', 'Crisp & Hop-Forward', '#eab308', '#ffffff', [['Pale & Oat Malt',72,'#fde047'],['Aromatic Mosaic & Citra',16,'#4ade80'],['Dry-Hop & Ale Yeast',12,'#22c55e']], 'Full hop aroma and lively bitterness at an easy-drinking session strength.'],
+    ['english_bitter', 'English Best Bitter', 'core', 'Pale Ales & IPAs', 'Pint / Nonic', 'Pale Ale Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 10, 32, '4.4%', 'Earthy & Sessionable', '#ca8a04', '#fef9c3', [['Maris Otter Pale Malt',74,'#eab308'],['Crystal Malt Touch',12,'#b45309'],['Earthy UK/Noble Hops',14,'#65a30d']], 'Pub-style amber ale with biscuit malt, earthy hops and gentle carbonation.'],
+    ['rye_ipa', 'Rye Pale & IPA', 'core', 'Pale Ales & IPAs', 'Pint / Nonic', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 9, 58, '6.5%', 'Spicy & Crisp', '#d97706', '#fef9c3', [['Pale Ale Malt',64,'#f59e0b'],['Flaked & Malted Rye',20,'#ca8a04'],['Citrus Hops & Dry-Hop',16,'#4ade80']], 'Peppery rye grain spice cutting cleanly through bright citrus and pine hops.'],
+    ['black_ipa', 'Cascadian Black IPA', 'core', 'Pale Ales & IPAs', 'Pilsner / Tulip', 'Pale Ale Malt', 'Roasted Barley / Black', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 32, 66, '7.0%', 'Roast & Pine', '#27150c', '#fde68a', [['Pale Ale Malt',66,'#d97706'],['Carafa Black Malt',16,'#292524'],['Resinous Hops & Dry-Hop',18,'#22c55e']], 'Dark midnight pour combining bright citrus-pine hops with subtle roasted malt.'],
+
+    ['irish_dry_stout', 'Irish Dry Stout', 'core', 'Dark Ales, Stouts & Porters', 'Pint / Nonic', 'Pale Ale Malt', 'Roasted Barley / Black', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 36, 38, '4.3%', 'Creamy & Roasty', '#1c110b', '#ffffff', [['Pale & Flaked Barley',68,'#ca8a04'],['Roasted Barley',18,'#1c1917'],['Bittering Hops & Yeast',14,'#65a30d']], 'Iconic dark stout with coffee-roast dryness and a dense, creamy head.'],
+    ['oatmeal_stout', 'Oatmeal Stout', 'core', 'Dark Ales, Stouts & Porters', 'Pint / Nonic', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 30, 30, '5.6%', 'Silky & Cocoa', '#29150c', '#fef3c7', [['Pale Malt & Flaked Oats',66,'#b45309'],['Roasted & Crystal Malt',22,'#292524'],['Mild Hops & Ale Yeast',12,'#84cc16']], 'Lush, velvety stout enriched with flaked oats, dark chocolate and roasted grain.'],
+    ['imperial_stout', 'Russian Imperial Stout', 'core', 'Dark Ales, Stouts & Porters', 'Weizen / Snifter', 'Pale Ale Malt', 'Roasted Barley / Black', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 40, 68, '9.8%', 'Dense & Decadent', '#170d08', '#fde68a', [['Heavy Pale & Munich Malt',62,'#78350f'],['Roasted & Black Malts',24,'#1c1917'],['Hops & Strong Ale Yeast',14,'#d97706']], 'Rich, high-gravity dark stout with espresso, dark cacao and warming depth.'],
+    ['milk_stout', 'Sweet Milk Stout', 'core', 'Dark Ales, Stouts & Porters', 'Pint / Nonic', 'Pale Ale Malt', 'Roasted Barley / Black', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 34, 24, '5.4%', 'Sweet & Velvety', '#23130b', '#fffbeb', [['Pale & Roasted Malt',68,'#451a03'],['Lactose & Crystal',20,'#d97706'],['Gentle Hops & Yeast',12,'#84cc16']], 'Smooth dark ale with unfermentable milk sugar sweetness and mocha notes.'],
+    ['robust_porter', 'Robust Porter', 'core', 'Dark Ales, Stouts & Porters', 'Pint / Nonic', 'Pale Ale Malt', 'Roasted Barley / Black', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 28, 36, '5.8%', 'Toasted & Nutty', '#2b170e', '#fef3c7', [['Pale Ale Malt',68,'#b45309'],['Chocolate & Black Malt',18,'#292524'],['Hops & Ale Yeast',14,'#65a30d']], 'Full-flavored dark porter balancing roasted toffee, toasted nuts and hop bite.'],
+    ['baltic_porter', 'Baltic Porter', 'core', 'Dark Ales, Stouts & Porters', 'Weizen / Snifter', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 26, 28, '7.9%', 'Smooth & Dark-Fruit', '#24120a', '#fde68a', [['Munich & Vienna Malt',66,'#78350f'],['Crystal & Dark Malt',20,'#451a03'],['Cold Lager Conditioning',14,'#38bdf8']], 'Lager-fermented dark porter blending dark plum sweetness with clean lager smoothness.'],
+    ['brown_ale', 'American Brown Ale', 'core', 'Dark Ales, Stouts & Porters', 'Pint / Nonic', 'Pale Ale Malt', 'Caramel / Crystal', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 18, 28, '5.5%', 'Nutty & Caramel', '#78350f', '#fef3c7', [['Pale Ale Malt',68,'#d97706'],['Crystal & Chocolate Malt',18,'#92400e'],['Cascade Hops & Yeast',14,'#65a30d']], 'Chestnut-brown ale with toasted hazelnut, caramel and balanced hop finish.'],
+    ['scottish_wee_heavy', 'Scottish Wee Heavy', 'core', 'Dark Ales, Stouts & Porters', 'Stein / Goblet', 'Pale Ale Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 16, 22, '7.8%', 'Malty & Toffee', '#92400e', '#fef3c7', [['Pale & Munich Malt',66,'#b45309'],['Caramel & Kettle Caramel',22,'#78350f'],['Light Hops & Ale Yeast',12,'#84cc16']], 'Rich Scottish strong ale with deep caramel toffee and gentle hop restraint.'],
+
+    // Sour, Smoked & Specialty (16)
+    ['berliner_weisse', 'Berliner Weisse', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Wheat Malt', 'None / Pure Malt', 'Noble / Saaz Hops', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 3, 7, '3.6%', 'Tart & Effervescent', '#f6dc6b', '#ffffff', [['Wheat & Pilsner Malt',74,'#fde047'],['Lacto Tart Souring',16,'#2dd4bf'],['Light Hops & Condition',10,'#84cc16']], 'Brisk, lactic-tart pale wheat beer with lemony acidity and lively bubbles.'],
+    ['gose', 'Leipzig Gose', 'specialty', 'Sour, Smoked & Specialty', 'Pilsner / Tulip', 'Wheat Malt', 'None / Pure Malt', 'Spices / Fruit / None', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 4, 12, '4.5%', 'Tangy & Salty-Citrus', '#f3ca4c', '#ffffff', [['Wheat & Pilsner Malt',72,'#fde047'],['Tart & Sea Salt',14,'#2dd4bf'],['Coriander Spice',14,'#84cc16']], 'Crisp sour wheat ale seasoned with sea salt and aromatic coriander seed.'],
+    ['flanders_red', 'Flanders Red Ale', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 16, 15, '6.2%', 'Cherry & Tart', '#991b1b', '#fecdd3', [['Munich & Pale Malt',64,'#b45309'],['Red & Caramel Malt',18,'#991b1b'],['Tart Oak & Culture',18,'#fb7185']], 'Ruby-red sour ale with sour cherry tartness, balsamic depth and oak warmth.'],
+    ['oud_bruin', 'Flanders Oud Bruin', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 20, 18, '5.8%', 'Plum & Tangy', '#6b21a8', '#f3e8ff', [['Munich & Pale Malt',65,'#78350f'],['Dark Caramel Malt',19,'#451a03'],['Sour Culture & Rest',16,'#c084fc']], 'Dark brown sour ale balancing stewed plum and caramel against tangy acidity.'],
+    ['fruit_lambic', 'Fruit Lambic (Framboise)', 'specialty', 'Sour, Smoked & Specialty', 'Flute', 'Wheat Malt', 'None / Pure Malt', 'Spices / Fruit / None', 'Hefeweizen / Tart Yeast', 'Warm Kettle & Condition', 12, 12, '5.5%', 'Fruity & Tart', '#e11d48', '#ffe4e6', [['Unmalted Wheat & Pilsner',56,'#fde047'],['Ripe Fruit Addition',30,'#e11d48'],['Wild Tart Culture',14,'#fb7185']], 'Tart spontaneous-style wheat ale infused with vibrant red berry fruit.'],
+    ['rauchbier', 'Bamberg Rauchbier', 'specialty', 'Sour, Smoked & Specialty', 'Stein / Goblet', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'Clean Lager Yeast', 'Decoction & Cold Lager', 15, 25, '5.4%', 'Smoky & Malty', '#b45309', '#fef3c7', [['Beechwood Smoked Malt',58,'#92400e'],['Munich & Pilsner Malt',28,'#d97706'],['Noble Hops & Lager',14,'#84cc16']], 'Traditional smoked lager with savory campfire smoke and rich malt sweetness.'],
+    ['smoked_porter', 'Smoked Porter', 'specialty', 'Sour, Smoked & Specialty', 'Pint / Nonic', 'Pale Ale Malt', 'Roasted Barley / Black', 'Citrus / Cascade Hops', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 29, 34, '6.0%', 'Hearth & Cocoa', '#2c160d', '#fef3c7', [['Pale & Smoked Malt',66,'#92400e'],['Roasted & Chocolate Malt',20,'#292524'],['Hops & Ale Yeast',14,'#65a30d']], 'Dark porter layered with gentle woodsmoke, roasted cocoa and hop balance.'],
+    ['spiced_winter_ale', 'Winter Spiced Ale', 'specialty', 'Sour, Smoked & Specialty', 'Stein / Goblet', 'Munich Malt', 'Caramel / Crystal', 'Spices / Fruit / None', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 18, 26, '7.2%', 'Warming & Spiced', '#7c2d12', '#fef3c7', [['Munich & Pale Malt',64,'#b45309'],['Crystal Malt',20,'#92400e'],['Cinnamon, Ginger & Clove',16,'#fb923c']], 'Rich seasonal amber ale spiced with cinnamon, ginger, nutmeg and citrus peel.'],
+    ['pumpkin_ale', 'Harvest Pumpkin Ale', 'specialty', 'Sour, Smoked & Specialty', 'Pint / Nonic', 'Pale Ale Malt', 'Caramel / Crystal', 'Spices / Fruit / None', 'American Ale Yeast', 'Warm Kettle & Condition', 14, 20, '6.0%', 'Pie Spice & Malt', '#c2591b', '#fef3c7', [['Pale Malt & Squash Mash',68,'#d97706'],['Caramel Malt',16,'#b45309'],['Pumpkin Pie Spices',16,'#f97316']], 'Autumnal amber ale brewed with roasted squash and warm harvest spices.'],
+    ['honey_blonde', 'Wildflower Honey Blonde', 'specialty', 'Sour, Smoked & Specialty', 'Pilsner / Tulip', 'Pilsner Malt', 'None / Pure Malt', 'Spices / Fruit / None', 'American Ale Yeast', 'Warm Kettle & Condition', 5, 18, '5.2%', 'Floral & Crisp', '#f4c430', '#fffdf7', [['Pilsner & Pale Malt',72,'#fde047'],['Raw Wildflower Honey',16,'#f59e0b'],['Light Hops & Yeast',12,'#84cc16']], 'Bright golden ale with delicate blossom honey sweetness and crisp finish.'],
+    ['ginger_ale_brew', 'Craft Ginger Beer Ale', 'specialty', 'Sour, Smoked & Specialty', 'Pint / Nonic', 'Pale Ale Malt', 'None / Pure Malt', 'Spices / Fruit / None', 'American Ale Yeast', 'Warm Kettle & Condition', 6, 16, '5.0%', 'Zesty & Spicy', '#eab308', '#ffffff', [['Pale Ale Malt',72,'#fde047'],['Fresh Ginger Root',18,'#f59e0b'],['Light Hops & Yeast',10,'#84cc16']], 'Lively fermented ale packed with fiery fresh ginger root and bright citrus lift.'],
+    ['fruit_pale_ale', 'Blood Orange Pale Ale', 'specialty', 'Sour, Smoked & Specialty', 'Pint / Nonic', 'Pale Ale Malt', 'None / Pure Malt', 'Spices / Fruit / None', 'American Ale Yeast', 'Standard Mash & Dry-Hop', 8, 34, '5.6%', 'Citrus & Hoppy', '#ea580c', '#fff7ed', [['Pale Ale Malt',70,'#f59e0b'],['Blood Orange Zest & Juice',16,'#f97316'],['Citrus Hops & Yeast',14,'#4ade80']], 'Hop-forward pale ale brightened with vibrant blood orange peel and juice.'],
+    ['coffee_stout', 'Cold-Brew Coffee Stout', 'specialty', 'Sour, Smoked & Specialty', 'Pint / Nonic', 'Pale Ale Malt', 'Roasted Barley / Black', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 38, 32, '6.2%', 'Espresso & Roast', '#1e100a', '#fde68a', [['Pale & Roasted Malt',68,'#292524'],['Specialty Cold Brew',18,'#78350f'],['Hops & Ale Yeast',14,'#84cc16']], 'Dark roasted stout infused with aromatic cold-brew coffee and dark chocolate.'],
+    ['chocolate_porter', 'Cacao Nib Porter', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Pale Ale Malt', 'Roasted Barley / Black', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 31, 28, '5.9%', 'Fudgy & Smooth', '#2a160d', '#fef3c7', [['Pale & Chocolate Malt',68,'#451a03'],['Roasted Cacao Nibs',18,'#78350f'],['Hops & Ale Yeast',14,'#84cc16']], 'Velvety dark porter conditioned on roasted cacao nibs for deep chocolate aroma.'],
+    ['rye_saison', 'Rye Farmhouse Saison', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Pale Ale Malt', 'Flaked Oats / Rye', 'Spices / Fruit / None', 'Belgian / Saison Yeast', 'Warm Kettle & Condition', 7, 32, '6.6%', 'Spicy & Dry', '#eab308', '#fef9c3', [['Pale Malt Base',64,'#fde047'],['Malted & Flaked Rye',22,'#d97706'],['Saison Yeast & Spice',14,'#4ade80']], 'Dry, rustic farmhouse saison with extra rye spiciness and brisk effervescence.'],
+    ['barrel_old_ale', 'Oak-Aged Old Ale', 'specialty', 'Sour, Smoked & Specialty', 'Weizen / Snifter', 'Munich Malt', 'Caramel / Crystal', 'Noble / Saaz Hops', 'American Ale Yeast', 'Warm Kettle & Condition', 19, 35, '8.2%', 'Oak & Caramel', '#92400e', '#fef3c7', [['Munich & Pale Malt',64,'#b45309'],['Caramel Malt',20,'#78350f'],['Toasted Oak & Yeast',16,'#d97706']], 'Malty cellar ale aged with toasted oak for caramel, vanilla and dried fruit depth.']
+  ];
+
+  const BEER_STYLES = RAW_STYLES.map(s => ({
+    id: s[0],
+    name: s[1],
+    categoryType: s[2],
+    family: s[3],
+    glass: s[4],
+    baseGrain: s[5],
+    specialtyMalt: s[6],
+    hops: s[7],
+    yeast: s[8],
+    process: s[9],
+    srm: s[10],
+    ibu: s[11],
+    abv: s[12],
+    body: s[13],
+    hex: s[14],
+    foamHex: s[15],
+    ingredients: s[16],
+    notes: s[17]
+  }));
+
+  /* ==================== 3. SYNTHESIZED WEB AUDIO ==================== */
+  class BrewSoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    boot() {
+      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    selectTone(idx = 0) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const f = 350 + idx * 55;
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.24, t + 0.06);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+    processSound(proc) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      if (proc === 'Decoction & Cold Lager') {
+        [0, 0.11, 0.22].forEach((offset, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920 + i * 160, t + offset);
+          osc.frequency.exponentialRampToValueAtTime(520, t + offset + 0.09);
+          g.gain.setValueAtTime(0.10, t + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.1);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.11);
+        });
+      } else if (proc === 'Standard Mash & Dry-Hop') {
+        [0, 0.09, 0.18, 0.27].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640 + Math.random() * 240, t + offset);
+          osc.frequency.exponentialRampToValueAtTime(280, t + offset + 0.06);
+          g.gain.setValueAtTime(0.12, t + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.07);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.075);
+        });
+      } else {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(290, t);
+        osc.frequency.exponentialRampToValueAtTime(580, t + 0.22);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+    }
+    tapFanfare(stars = 3) {
+      if (this.muted) return;
+      this.boot();
+      if (!this.ctx) return;
+      const notes = stars === 3 ? [523.25, 659.25, 783.99, 1046.5] : stars > 0 ? [440, 554.37, 659.25] : [260, 210];
+      notes.forEach((f, i) => {
+        const t = this.ctx.currentTime + i * 0.08;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+    }
+  }
+
+  /* ==================== 4. LIVE ANIMATED BEER GLASS RENDERER ==================== */
+  class BeerGlassRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+      this.w = 122;
+      this.h = 124;
+      this.glass = 'Pint / Nonic';
+      this.beerHex = null;
+      this.foamHex = '#fffdf7';
+      this.fillRatio = 0;
+      this.showFoam = false;
+      this.bubbly = true;
+      this.bubbles = [];
+      for (let i = 0; i < 18; i++) {
+        this.bubbles.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.5, spd: 0.006 + Math.random() * 0.009 });
+      }
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.startLoop();
+    }
+
+    resize() {
+      if (!this.canvas || !this.canvas.parentElement) return;
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(96, Math.round(rect.width || 122));
+      const h = Math.max(108, Math.round(rect.height || 124));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+      if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.w = w;
+      this.h = h;
+      this.draw();
+    }
+
+    updateState(opts) {
+      this.glass = opts.glass || 'Pint / Nonic';
+      this.beerHex = opts.beerHex || null;
+      this.foamHex = opts.foamHex || '#fffdf7';
+      this.fillRatio = opts.fillRatio || 0;
+      this.showFoam = !!opts.showFoam;
+      this.bubbly = opts.bubbly !== false;
+      this.draw();
+    }
+
+    startLoop() {
+      const tick = () => {
+        if (this.beerHex && this.bubbly) {
+          for (let i = 0; i < this.bubbles.length; i++) {
+            this.bubbles[i].y -= this.bubbles[i].spd;
+            if (this.bubbles[i].y < 0.05) {
+              this.bubbles[i].y = 0.95;
+              this.bubbles[i].x = Math.random();
+            }
+          }
+          this.draw();
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    traceVessel(ctx, cx, glass) {
+      ctx.beginPath();
+      if (glass === 'Pilsner / Tulip') {
+        ctx.moveTo(cx - 16, 16);
+        ctx.lineTo(cx + 22, 16);
+        ctx.quadraticCurveTo(cx + 18, 56, cx + 10, 86);
+        ctx.lineTo(cx - 10, 86);
+        ctx.quadraticCurveTo(cx - 14, 56, cx - 16, 16);
+      } else if (glass === 'Weizen / Snifter') {
+        ctx.moveTo(cx - 22, 16);
+        ctx.lineTo(cx + 22, 16);
+        ctx.bezierCurveTo(cx + 28, 46, cx + 22, 74, cx + 6, 80);
+        ctx.lineTo(cx - 6, 80);
+        ctx.bezierCurveTo(cx - 22, 74, cx - 28, 46, cx - 22, 16);
+      } else if (glass === 'Stein / Goblet') {
+        ctx.moveTo(cx - 24, 20);
+        ctx.lineTo(cx + 24, 20);
+        ctx.lineTo(cx + 21, 94);
+        ctx.lineTo(cx - 21, 94);
+      } else {
+        // Pint / Nonic
+        ctx.moveTo(cx - 22, 18);
+        ctx.lineTo(cx + 22, 18);
+        ctx.lineTo(cx + 17, 94);
+        ctx.lineTo(cx - 17, 94);
+      }
+      ctx.closePath();
+    }
+
+    draw() {
+      if (!this.ctx) return;
+      const ctx = this.ctx;
+      const w = this.w;
+      const h = this.h;
+      const cx = w * 0.5;
+      ctx.clearRect(0, 0, w, h);
+
+      const g = this.glass;
+      const isStemmed = (g === 'Pilsner / Tulip' || g === 'Weizen / Snifter');
+      const topY = g === 'Pilsner / Tulip' ? 16 : g === 'Weizen / Snifter' ? 16 : g === 'Stein / Goblet' ? 20 : 18;
+      const botY = isStemmed ? 84 : 94;
+      const vesselH = botY - topY;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200, 205, 220, 0.58)';
+      ctx.fillStyle = 'rgba(200, 205, 220, 0.14)';
+      ctx.lineWidth = 1.6;
+
+      if (isStemmed) {
+        ctx.fillRect(cx - 2.5, botY, 5, 100 - botY);
+        ctx.beginPath();
+        ctx.ellipse(cx, 101, 18, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const hw = g === 'Stein / Goblet' ? 21 : 17;
+        ctx.fillRect(cx - hw, botY, hw * 2, 5);
+      }
+
+      // Stein handle
+      if (g === 'Stein / Goblet') {
+        ctx.beginPath();
+        ctx.moveTo(cx + 24, 30);
+        ctx.bezierCurveTo(cx + 38, 30, cx + 38, 80, cx + 21, 82);
+        ctx.stroke();
+      }
+
+      this.traceVessel(ctx, cx, g);
+      ctx.save();
+      ctx.clip();
+
+      if (this.beerHex && this.fillRatio > 0) {
+        const liqH = vesselH * this.fillRatio;
+        const liqTop = botY - liqH;
+        ctx.fillStyle = this.beerHex;
+        ctx.globalAlpha = 0.9;
+        ctx.fillRect(0, liqTop, w, liqH + 3);
+        ctx.globalAlpha = 1;
+
+        // Rising carbonation bubbles
+        if (this.bubbly) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+          for (let i = 0; i < this.bubbles.length; i++) {
+            const b = this.bubbles[i];
+            const bx = (cx - 18) + b.x * 36;
+            const by = liqTop + b.y * Math.max(6, liqH - 2);
+            ctx.beginPath();
+            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Foam head when brew process completed
+        if (this.showFoam) {
+          ctx.fillStyle = this.foamHex;
+          ctx.fillRect(0, liqTop - 7, w, 9);
+        }
+      }
+
+      ctx.restore();
+
+      this.traceVessel(ctx, cx, g);
+      ctx.strokeStyle = 'rgba(220, 225, 240, 0.68)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  /* ==================== 5. STATE, RANKS, BOUNTIES & ACHIEVEMENTS ==================== */
+  const RANKS = [
+    { name: 'Cellar Hand',       xp: 0 },
+    { name: 'Mash Apprentice',   xp: 120 },
+    { name: 'Kettle Brewer',     xp: 280 },
+    { name: 'Hop Formulator',    xp: 500 },
+    { name: 'Cellar Master',     xp: 800 },
+    { name: 'Head Brewer',       xp: 1200 },
+    { name: 'Brewmaster',        xp: 1750 },
+    { name: 'Grand Brewmaster',  xp: 2500 }
+  ];
+
+  const BADGES = [
+    { id: 'first',     label: 'First Tap' },
+    { id: 'perfect6',  label: '6/6 Spec' },
+    { id: 'streak3',   label: '3× Streak' },
+    { id: 'streak6',   label: '6× Fever' },
+    { id: 'stage5',    label: 'Batch 5' },
+    { id: 'stage12',   label: 'Batch 12' },
+    { id: 'tips300',   label: '$300 Tips' },
+    { id: 'daily',     label: 'Daily Batch' },
+    { id: 'nohint',    label: 'Pure Palate' },
+    { id: 'specialty', label: 'Sour & Spec' },
+    { id: 'lager',     label: 'Cold Lager' },
+    { id: 'book10',    label: '10 Styles' }
+  ];
+
+  const state = {
+    mode: 'shift',          // 'shift' | 'freepour' | 'rush' | 'daily'
+    menuFilter: 'all',      // 'all' | 'core' | 'specialty'
+    theme: 'theme-obsidian',
+    soundOn: true,
+    animOn: true,
+    cluesOn: true,
+    stage: 1,
+    tips: 120,
+    xp: 0,
+    streak: 0,
+    rushTime: 90,
+    rushTimerId: null,
+    solvedIds: [],
+    unlockedBadges: [],
+    recentIds: [],
+    quests: [
+      { id: 'q_tap',   text: 'Tap 3 approved batches', progress: 0, target: 3, reward: 45, claimed: false },
+      { id: 'q_spec',  text: 'Brew 2 Sour/Specialty styles', progress: 0, target: 2, reward: 55, claimed: false },
+      { id: 'q_perf',  text: 'Hit 6/6 perfect specs twice', progress: 0, target: 2, reward: 65, claimed: false }
+    ],
+    seedCode: 'ANG-BREW01',
+    targetStyle: BEER_STYLES[16],
+    roundOptions: {},
+    eliminatedOpts: {},
+    selections: {},
+    techniqueDone: false,
+    evaluated: false,
+    usedHint: false,
+    refFilter: 'all',
+    refSearch: '',
+    activeSheetStyle: null
+  };
+
+  function saveState() {
+    try {
+      localStorage.setItem('anagram_brew_v1', JSON.stringify({
+        mode: state.mode,
+        menuFilter: state.menuFilter,
+        theme: state.theme,
+        soundOn: state.soundOn,
+        animOn: state.animOn,
+        cluesOn: state.cluesOn,
+        stage: state.stage,
+        tips: state.tips,
+        xp: state.xp,
+        streak: state.streak,
+        solvedIds: state.solvedIds,
+        unlockedBadges: state.unlockedBadges,
+        recentIds: state.recentIds.slice(-24),
+        quests: state.quests
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('anagram_brew_v1');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data && typeof data === 'object') Object.assign(state, data);
+    } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = byId('toast-pill');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* ==================== 6. ROUND GENERATOR ==================== */
+  function pickOptionsForCategory(pool, correctVal, rng) {
+    // When pool has <= 4 items (such as Brew Process with 3 options), show only those options
+    if (pool.length <= 4) {
+      return pool.slice();
+    }
+    const others = pool.filter(item => item !== correctVal);
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    const chosen = [correctVal, others[0], others[1], others[2]];
+    for (let i = chosen.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+    }
+    return chosen;
+  }
+
+  function startBrewRound(forceNew = true, customSeed = null, explicitStyle = null) {
+    state.selections = {};
+    state.eliminatedOpts = {};
+    state.techniqueDone = false;
+    state.evaluated = false;
+    state.usedHint = false;
+
+    const isDaily = state.mode === 'daily' && !customSeed && !explicitStyle;
+    const seedStr = customSeed
+      ? String(customSeed).trim().toUpperCase()
+      : isDaily
+        ? 'ANAGRAM-' + getTodayKey()
+        : generateSeedCode();
+
+    state.seedCode = seedStr;
+    const rng = (isDaily || customSeed) ? createSeededRng(seedStr) : Math.random;
+
+    let styleObj = explicitStyle;
+    if (!styleObj) {
+      let pool = BEER_STYLES.filter(s => {
+        if (state.menuFilter === 'core') return s.categoryType === 'core';
+        if (state.menuFilter === 'specialty') return s.categoryType === 'specialty';
+        return true;
+      });
+      if (pool.length === 0) pool = BEER_STYLES.slice();
+
+      let fresh = pool.filter(s => !state.recentIds.includes(s.id));
+      if (fresh.length === 0) {
+        state.recentIds = [];
+        fresh = pool.slice();
+      }
+      styleObj = fresh[Math.floor(rng() * fresh.length)];
+      if (!isDaily && !customSeed && forceNew) {
+        state.recentIds.push(styleObj.id);
+        if (state.recentIds.length > 24) state.recentIds.shift();
+      }
+    }
+
+    state.targetStyle = styleObj;
+
+    state.roundOptions = {};
+    CATEGORY_DEFS.forEach(cat => {
+      state.roundOptions[cat.key] = pickOptionsForCategory(cat.pool, styleObj[cat.key], rng);
+      state.eliminatedOpts[cat.key] = new Set();
+    });
+
+    const seedInp = byId('seed-input');
+    if (seedInp) seedInp.value = state.seedCode;
+  }
+
+  /* ==================== 7. UI RENDERING ==================== */
+  const sound = new BrewSoundEngine();
+  let beerCanvasRenderer = null;
+
+  function renderCraftingGrid() {
+    const grid = byId('crafting-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    const s = state.targetStyle;
+    CATEGORY_DEFS.forEach(cat => {
+      const opts = state.roundOptions[cat.key] || [];
+      const chosen = state.selections[cat.key] || null;
+      const elimSet = state.eliminatedOpts[cat.key] || new Set();
+
+      const block = document.createElement('div');
+      block.className = 'cat-block';
+      if (state.evaluated) {
+        block.classList.add(chosen === s[cat.key] ? 'cat-correct' : 'cat-wrong');
+      }
+
+      const header = document.createElement('div');
+      header.className = 'cat-header';
+      header.innerHTML = `
+        <span class="cat-title"><svg class="ic" viewBox="0 0 24 24">${cat.icon}</svg>${cat.label}</span>
+        <span class="cat-selected-lbl">${chosen || 'Choose...'}</span>
+      `;
+      block.appendChild(header);
+
+      const row = document.createElement('div');
+      row.className = 'opt-row' + (opts.length === 3 ? ' cols-3' : opts.length === 2 ? ' cols-2' : '');
+
+      opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        if (chosen === optText) btn.classList.add('selected');
+        if (elimSet.has(optText)) btn.classList.add('eliminated');
+
+        if (state.evaluated) {
+          if (optText === s[cat.key]) btn.classList.add('reveal-correct');
+          else if (chosen === optText) btn.classList.add('reveal-wrong');
+        }
+
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          if (state.evaluated) return;
+          state.selections[cat.key] = optText;
+          if (cat.key === 'process') {
+            state.techniqueDone = false;
+          }
+          sound.selectTone(idx);
+          renderAll();
+        });
+        row.appendChild(btn);
+      });
+
+      block.appendChild(row);
+      grid.appendChild(block);
+    });
+  }
+
+  function renderAll() {
+    const s = state.targetStyle;
+
+    setText('lbl-style-name', s.name);
+    const famEl = byId('badge-style-family');
+    if (famEl) {
+      famEl.textContent = s.categoryType === 'specialty' ? 'SPECIALTY' : 'CORE STYLE';
+      famEl.className = 'family-badge' + (s.categoryType === 'specialty' ? ' special' : '');
+    }
+    setStyle('target-srm-box', 'backgroundColor', s.hex);
+    setText('lbl-tasting-clue', state.cluesOn ? s.notes : `${s.family} · ${s.body}`);
+    setText('lbl-tele-srm', String(s.srm));
+    setText('lbl-tele-ibu', String(s.ibu));
+    setText('lbl-tele-abv', s.abv);
+
+    const dotsEl = byId('spec-dots');
+    let filledCount = 0;
+    let correctCount = 0;
+    if (dotsEl) {
+      Array.from(dotsEl.children).forEach((dot, idx) => {
+        const key = CATEGORY_DEFS[idx].key;
+        const val = state.selections[key];
+        if (val) filledCount++;
+        if (val === s[key]) correctCount++;
+        dot.classList.toggle('filled', !!val && !state.evaluated);
+        dot.classList.toggle('verified', state.evaluated && val === s[key]);
+      });
+    }
+    setText('lbl-spec-status', state.evaluated ? `${correctCount} / 6 Verified` : `${filledCount} / 6 Specs`);
+
+    const chosenGlass = state.selections.glass || s.glass;
+    const chosenProcess = state.selections.process || '';
+    const hasGrain = !!(state.selections.baseGrain || state.selections.specialtyMalt || state.selections.hops);
+    const fillRatio = clamp((filledCount / 6) * 0.82, hasGrain ? 0.36 : 0, 0.82);
+
+    if (beerCanvasRenderer) {
+      beerCanvasRenderer.updateState({
+        glass: chosenGlass,
+        beerHex: hasGrain ? s.hex : null,
+        foamHex: s.foamHex,
+        fillRatio,
+        showFoam: state.techniqueDone,
+        bubbly: true
+      });
+    }
+    setText('lbl-glass-caption', state.selections.glass ? chosenGlass.toUpperCase() : 'SELECT GLASS');
+
+    // HUD Pills
+    const stageStr = state.mode === 'freepour' ? '∞' : state.mode === 'daily' ? 'D' : String(state.stage);
+    setText('hud-stage-val', stageStr);
+    setText('hud-tips-val', String(state.tips));
+    setText('hud-streak-val', (1 + Math.min(state.streak, 6) * 0.5).toFixed(1) + '×');
+
+    const streakPill = byId('pill-streak');
+    if (streakPill) streakPill.classList.toggle('streak-hot', state.streak >= 2);
+
+    const rushPill = byId('pill-rush');
+    if (rushPill) {
+      rushPill.classList.toggle('active', state.mode === 'rush');
+      setText('hud-rush-val', state.rushTime + 's');
+    }
+
+    const techBtn = byId('btn-technique');
+    const serveBtn = byId('btn-serve');
+    const hintBtn = byId('btn-hint');
+
+    if (techBtn) {
+      techBtn.disabled = !chosenProcess || state.evaluated;
+      techBtn.classList.toggle('performed', state.techniqueDone);
+      if (!chosenProcess) setText('lbl-technique-btn', 'Pick Process');
+      else if (chosenProcess === 'Decoction & Cold Lager') setText('lbl-technique-btn', state.techniqueDone ? 'Lagered ✓' : 'Decoct & Lager');
+      else if (chosenProcess === 'Standard Mash & Dry-Hop') setText('lbl-technique-btn', state.techniqueDone ? 'Dry-Hopped ✓' : 'Mash & Hop');
+      else setText('lbl-technique-btn', state.techniqueDone ? 'Conditioned ✓' : 'Kettle & Rest');
+    }
+
+    if (serveBtn) {
+      const allSelected = filledCount === 6;
+      serveBtn.disabled = !allSelected;
+      serveBtn.classList.toggle('ready', allSelected && state.techniqueDone);
+      setText('lbl-serve-btn', 'Tap Draft');
+    }
+
+    if (hintBtn) {
+      hintBtn.disabled = state.tips < 20 || state.evaluated;
+    }
+
+    renderCraftingGrid();
+    renderDrawerData();
+  }
+
+  function renderDrawerData() {
+    let curRank = RANKS[0];
+    let nextRank = RANKS[1] || RANKS[0];
+    for (let i = 0; i < RANKS.length; i++) {
+      if (state.xp >= RANKS[i].xp) {
+        curRank = RANKS[i];
+        nextRank = RANKS[i + 1] || RANKS[i];
+      }
+    }
+    setText('lbl-rank-name', curRank.name);
+    const span = Math.max(1, nextRank.xp - curRank.xp);
+    const pct = nextRank === curRank ? 100 : Math.min(100, Math.round(((state.xp - curRank.xp) / span) * 100));
+    setText('lbl-rank-xp', state.xp + ' XP');
+    setStyle('xp-bar-fill', 'width', pct + '%');
+
+    setText('lbl-unlocked-count', String(state.solvedIds.length));
+
+    document.querySelectorAll('#mode-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('#filter-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.filter === state.menuFilter);
+    });
+    document.querySelectorAll('#theme-grid .choice-card').forEach(el => {
+      el.classList.toggle('active', el.dataset.theme === state.theme);
+    });
+
+    setText('lbl-sound', state.soundOn ? 'On' : 'Off');
+    setText('lbl-haptics', state.animOn ? 'On' : 'Off');
+    setText('lbl-clues', state.cluesOn ? 'On' : 'Off');
+    byId('btn-toggle-sound')?.classList.toggle('active', state.soundOn);
+    byId('btn-toggle-haptics')?.classList.toggle('active', state.animOn);
+    byId('btn-toggle-clues')?.classList.toggle('active', state.cluesOn);
+
+    const qList = byId('quests-list');
+    let hasClaimable = false;
+    if (qList) {
+      qList.innerHTML = '';
+      state.quests.forEach(q => {
+        const done = q.progress >= q.target;
+        if (done && !q.claimed) hasClaimable = true;
+        const row = document.createElement('div');
+        row.className = 'quest-item';
+        row.innerHTML = `<span>${q.text} (${Math.min(q.progress, q.target)}/${q.target})</span>`;
+        const btn = document.createElement('button');
+        btn.className = 'quest-claim-btn';
+        btn.textContent = q.claimed ? 'Done' : done ? `+$${q.reward}` : `$${q.reward}`;
+        btn.disabled = !done || q.claimed;
+        btn.addEventListener('click', () => {
+          if (done && !q.claimed) {
+            q.claimed = true;
+            state.tips += q.reward;
+            sound.tapFanfare(2);
+            showToast(`+$${q.reward} Tips claimed!`);
+            saveState();
+            renderAll();
+          }
+        });
+        row.appendChild(btn);
+        qList.appendChild(row);
+      });
+    }
+    byId('menu-dot')?.classList.toggle('active', hasClaimable);
+
+    setText('lbl-ach-count', state.unlockedBadges.length + '/' + BADGES.length);
+    const aGrid = byId('ach-grid');
+    if (aGrid) {
+      aGrid.innerHTML = '';
+      BADGES.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'ach-badge' + (state.unlockedBadges.includes(b.id) ? ' unlocked' : '');
+        div.textContent = b.label;
+        aGrid.appendChild(div);
+      });
+    }
+  }
+
+  /* ==================== 8. STYLE GUIDE & SINGLE SPEC SHEET ==================== */
+  function openSingleStyleSheet(styleObj) {
+    state.activeSheetStyle = styleObj;
+    setStyle('sheet-swatch', 'backgroundColor', styleObj.hex);
+    setText('sheet-title', styleObj.name);
+    setText('sheet-family', styleObj.family);
+    setText('sheet-stats', `${styleObj.srm} SRM · ${styleObj.ibu} IBU · ${styleObj.abv} ABV`);
+    setText('sheet-glass', styleObj.glass);
+    setText('sheet-body', styleObj.body);
+    setText('sheet-process', styleObj.process);
+    setText('sheet-yeast', styleObj.yeast);
+    setText('sheet-notes', styleObj.notes);
+
+    const barEl = byId('sheet-pct-bar');
+    const listEl = byId('sheet-pct-list');
+    if (barEl && listEl) {
+      barEl.innerHTML = '';
+      listEl.innerHTML = '';
+      styleObj.ingredients.forEach(([ingName, pct, color]) => {
+        const seg = document.createElement('div');
+        seg.className = 'pct-seg';
+        seg.style.width = pct + '%';
+        seg.style.backgroundColor = color;
+        barEl.appendChild(seg);
+
+        const row = document.createElement('div');
+        row.className = 'pct-legend-row';
+        row.innerHTML = `
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <i style="width:9px;height:9px;border-radius:50%;background:${color};display:inline-block;"></i>
+            ${ingName}
+          </span>
+          <span style="color:var(--accent-gold);font-weight:900;">${pct}%</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    byId('spec-sheet-modal')?.classList.add('open');
+  }
+
+  function renderStyleGuide() {
+    const listEl = byId('ref-scroll-list');
+    if (!listEl) return;
+    const q = (state.refSearch || '').trim().toLowerCase();
+
+    const filtered = BEER_STYLES.filter(s => {
+      const isSolved = state.solvedIds.includes(s.id);
+      if (state.refFilter === 'core' && s.categoryType !== 'core') return false;
+      if (state.refFilter === 'specialty' && s.categoryType !== 'specialty') return false;
+      if (state.refFilter === 'solved' && !isSolved) return false;
+      if (!q) return true;
+      const hay = `${s.name} ${s.family} ${s.baseGrain} ${s.specialtyMalt} ${s.hops} ${s.yeast} ${s.process}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    listEl.innerHTML = '';
+    filtered.forEach(s => {
+      const isSolved = state.solvedIds.includes(s.id);
+      const card = document.createElement('div');
+      card.className = 'ref-entry-card' + (isSolved ? '' : ' locked-entry');
+      const pctSummary = s.ingredients.map(([n, p]) => `${p}% ${n}`).join(' • ');
+
+      card.innerHTML = `
+        <div class="ref-entry-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="ref-swatch" style="background:${s.hex};"></span>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+              <div style="font-size:10px;font-weight:700;color:var(--ink-muted);">${s.srm} SRM · ${s.ibu} IBU · ${s.abv} · ${s.process}</div>
+            </div>
+          </div>
+          <span class="family-badge ${s.categoryType === 'specialty' ? 'special' : ''}">${isSolved ? 'SOLVED' : 'SPEC'}</span>
+        </div>
+        <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${pctSummary}
+        </div>
+      `;
+
+      card.addEventListener('click', () => openSingleStyleSheet(s));
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ==================== 9. BREW HINT, PROCESS & TAP EVALUATION ==================== */
+  function unlockBadge(id) {
+    if (!state.unlockedBadges.includes(id)) state.unlockedBadges.push(id);
+  }
+
+  function handleBrewHint() {
+    if (state.tips < 20 || state.evaluated) return;
+    const s = state.targetStyle;
+    const candidates = CATEGORY_DEFS.filter(cat => {
+      const opts = state.roundOptions[cat.key] || [];
+      const elim = state.eliminatedOpts[cat.key] || new Set();
+      const remainingWrong = opts.filter(o => o !== s[cat.key] && !elim.has(o));
+      return state.selections[cat.key] !== s[cat.key] && remainingWrong.length > 0;
+    });
+
+    if (candidates.length === 0) {
+      showToast('All remaining specs are narrowed down!');
+      return;
+    }
+
+    state.tips -= 20;
+    state.usedHint = true;
+    const targetCat = candidates[0];
+    const opts = state.roundOptions[targetCat.key];
+    const elim = state.eliminatedOpts[targetCat.key];
+    const wrongOpts = opts.filter(o => o !== s[targetCat.key] && !elim.has(o));
+    wrongOpts.slice(0, 2).forEach(w => elim.add(w));
+
+    sound.selectTone(4);
+    showToast(`Hint: Eliminated wrong choices in ${targetCat.label.replace(/^\d+\.\s*/, '')}`);
+    saveState();
+    renderAll();
+  }
+
+  function handlePerformProcess() {
+    const proc = state.selections.process;
+    if (!proc || state.evaluated) return;
+    state.techniqueDone = true;
+    sound.processSound(proc);
+
+    const btn = byId('btn-technique');
+    if (btn && state.animOn) {
+      btn.classList.remove('anim-boil');
+      void btn.offsetWidth;
+      btn.classList.add('anim-boil');
+    }
+    showToast(`${proc} completed!`);
+    renderAll();
+  }
+
+  function handleTapDraft() {
+    const s = state.targetStyle;
+    const filled = CATEGORY_DEFS.filter(c => !!state.selections[c.key]).length;
+    if (filled < 6) {
+      showToast('Select all 6 brew specs first!');
+      return;
+    }
+
+    state.evaluated = true;
+    let correctSpecs = 0;
+    CATEGORY_DEFS.forEach(c => {
+      if (state.selections[c.key] === s[c.key]) correctSpecs++;
+    });
+
+    const procBonus = state.techniqueDone ? 10 : 0;
+    const pctScore = Math.min(100, Math.round((correctSpecs / 6) * 90 + procBonus));
+    const passed = correctSpecs >= 4;
+
+    let stars = 0;
+    if (passed) {
+      if (correctSpecs === 6 && state.techniqueDone) stars = 3;
+      else if (correctSpecs >= 5) stars = 2;
+      else stars = 1;
+    }
+
+    let tipsEarned = 0;
+    let xpEarned = 0;
+
+    if (passed) {
+      if (!state.solvedIds.includes(s.id)) {
+        state.solvedIds.push(s.id);
+      }
+      state.streak += 1;
+      const mult = 1 + Math.min(state.streak, 6) * 0.5;
+      tipsEarned = Math.round((20 + stars * 12) * mult);
+      xpEarned = Math.round((25 + stars * 15) * mult);
+      state.tips += tipsEarned;
+      state.xp += xpEarned;
+
+      if (state.mode === 'rush') {
+        state.rushTime = Math.min(120, state.rushTime + 8);
+      }
+      if (state.mode === 'daily') unlockBadge('daily');
+
+      state.quests[0].progress += 1;
+      if (s.categoryType === 'specialty') state.quests[1].progress += 1;
+      if (correctSpecs === 6) state.quests[2].progress += 1;
+
+      unlockBadge('first');
+      if (correctSpecs === 6) unlockBadge('perfect6');
+      if (state.streak >= 3) unlockBadge('streak3');
+      if (state.streak >= 6) unlockBadge('streak6');
+      if (state.stage >= 5) unlockBadge('stage5');
+      if (state.stage >= 12) unlockBadge('stage12');
+      if (state.tips >= 300) unlockBadge('tips300');
+      if (!state.usedHint && stars >= 2) unlockBadge('nohint');
+      if (s.categoryType === 'specialty') unlockBadge('specialty');
+      if (s.process === 'Decoction & Cold Lager') unlockBadge('lager');
+      if (state.solvedIds.length >= 10) unlockBadge('book10');
+    } else {
+      state.streak = 0;
+    }
+
+    sound.tapFanfare(stars);
+    saveState();
+    renderAll();
+
+    setText('res-title', passed ? `${s.name} Tapped!` : 'Spec Mismatch');
+    setText('res-score', `${pctScore}% Match`);
+    setStyle('res-score', 'color', passed ? 'var(--accent-teal)' : 'var(--accent-crimson)');
+    setText('res-breakdown', `${correctSpecs} / 6 Brew Specs Verified · ${s.process}`);
+    setText('res-reward', passed ? `+$${tipsEarned} Tips • +${xpEarned} XP • Style Unlocked!` : 'Need at least 4 / 6 specs to pass');
+
+    const starsEl = byId('res-stars');
+    if (starsEl) {
+      Array.from(starsEl.children).forEach((el, i) => el.classList.toggle('lit', i < stars));
+    }
+
+    const nextBtn = byId('btn-res-next');
+    if (nextBtn) nextBtn.textContent = passed ? 'Next Batch' : 'New Batch';
+
+    byId('result-modal')?.classList.add('open');
+  }
+
+  function startRushTimer() {
+    clearInterval(state.rushTimerId);
+    if (state.mode !== 'rush') return;
+    state.rushTime = 90;
+    state.rushTimerId = setInterval(() => {
+      state.rushTime = Math.max(0, state.rushTime - 1);
+      setText('hud-rush-val', state.rushTime + 's');
+      if (state.rushTime === 0) {
+        clearInterval(state.rushTimerId);
+        showToast('Taproom Rush Over! Resetting 90s');
+        state.rushTime = 90;
+        startBrewRound(true);
+        renderAll();
+        startRushTimer();
+      }
+    }, 1000);
+  }
+
+  function applyTheme() {
+    const valid = ['theme-obsidian', 'theme-copper', 'theme-cellar', 'theme-kiln'];
+    const t = valid.includes(state.theme) ? state.theme : 'theme-obsidian';
+    state.theme = t;
+    const m = state.animOn ? '' : 'reduced-motion';
+    document.documentElement.className = t;
+    document.body.className = `${t} ${m}`.trim();
+  }
+
+  function copySeed(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Seed copied')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    } catch (e) { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Seed copied');
+    } catch (e) { showToast(text); }
+  }
+
+  /* ==================== 10. EVENT BINDINGS & BOOT ==================== */
+  function bindEvents() {
+    const drawer = byId('menu-drawer');
+    const backdrop = byId('drawer-backdrop');
+    const openDrawer = () => { drawer?.classList.add('open'); backdrop?.classList.add('open'); };
+    const closeDrawer = () => { drawer?.classList.remove('open'); backdrop?.classList.remove('open'); };
+
+    byId('btn-menu')?.addEventListener('click', openDrawer);
+    byId('btn-close-drawer')?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+
+    byId('btn-hint')?.addEventListener('click', handleBrewHint);
+    byId('btn-clear-specs')?.addEventListener('click', () => {
+      if (state.evaluated) return;
+      state.selections = {};
+      state.techniqueDone = false;
+      sound.selectTone(1);
+      showToast('Cleared brew selections');
+      renderAll();
+    });
+    byId('btn-technique')?.addEventListener('click', handlePerformProcess);
+    byId('btn-serve')?.addEventListener('click', handleTapDraft);
+
+    const openRefBook = () => {
+      closeDrawer();
+      renderStyleGuide();
+      byId('refbook-modal')?.classList.add('open');
+    };
+    byId('btn-open-ref')?.addEventListener('click', openRefBook);
+    byId('btn-drawer-ref')?.addEventListener('click', openRefBook);
+    byId('btn-close-refbook')?.addEventListener('click', () => byId('refbook-modal')?.classList.remove('open'));
+    byId('btn-close-sheet')?.addEventListener('click', () => byId('spec-sheet-modal')?.classList.remove('open'));
+
+    byId('ref-search-input')?.addEventListener('input', e => {
+      state.refSearch = e.target.value || '';
+      renderStyleGuide();
+    });
+
+    document.querySelectorAll('#ref-filter-row .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.refFilter = btn.dataset.rfilter;
+        document.querySelectorAll('#ref-filter-row .choice-card').forEach(b => b.classList.toggle('active', b === btn));
+        renderStyleGuide();
+      });
+    });
+
+    byId('btn-sheet-practice')?.addEventListener('click', () => {
+      if (!state.activeSheetStyle) return;
+      byId('spec-sheet-modal')?.classList.remove('open');
+      byId('refbook-modal')?.classList.remove('open');
+      byId('result-modal')?.classList.remove('open');
+      startBrewRound(false, null, state.activeSheetStyle);
+      renderAll();
+      showToast(`Brewing ${state.activeSheetStyle.name}`);
+    });
+
+    byId('btn-res-spec')?.addEventListener('click', () => {
+      openSingleStyleSheet(state.targetStyle);
+    });
+
+    byId('btn-res-retry')?.addEventListener('click', () => {
+      byId('result-modal')?.classList.remove('open');
+      state.selections = {};
+      state.eliminatedOpts = {};
+      state.techniqueDone = false;
+      state.evaluated = false;
+      renderAll();
+    });
+
+    byId('btn-res-next')?.addEventListener('click', () => {
+      byId('result-modal')?.classList.remove('open');
+      if (state.mode === 'shift' && state.streak > 0) state.stage += 1;
+      startBrewRound(true);
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll('#mode-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        startBrewRound(true);
+        startRushTimer();
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+    });
+
+    document.querySelectorAll('#filter-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.menuFilter = btn.dataset.filter;
+        startBrewRound(true);
+        saveState();
+        renderAll();
+        closeDrawer();
+      });
+    });
+
+    document.querySelectorAll('#theme-grid .choice-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        applyTheme();
+        saveState();
+        renderAll();
+      });
+    });
+
+    byId('btn-reroll')?.addEventListener('click', () => {
+      startBrewRound(true);
+      renderAll();
+      closeDrawer();
+      showToast('New brew ticket dealt');
+    });
+
+    byId('btn-copy-seed')?.addEventListener('click', () => copySeed(state.seedCode));
+    byId('btn-load-seed')?.addEventListener('click', () => {
+      const code = byId('seed-input')?.value.trim();
+      if (!code) return;
+      startBrewRound(false, code);
+      renderAll();
+      closeDrawer();
+      showToast('Loaded ' + state.seedCode);
+    });
+
+    byId('btn-toggle-sound')?.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      sound.muted = !state.soundOn;
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-toggle-haptics')?.addEventListener('click', () => {
+      state.animOn = !state.animOn;
+      applyTheme();
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-toggle-clues')?.addEventListener('click', () => {
+      state.cluesOn = !state.cluesOn;
+      saveState();
+      renderAll();
+    });
+
+    byId('btn-reset-progress')?.addEventListener('click', () => {
+      try { localStorage.removeItem('anagram_brew_v1'); } catch (e) {}
+      state.stage = 1;
+      state.tips = 120;
+      state.xp = 0;
+      state.streak = 0;
+      state.solvedIds = [];
+      state.unlockedBadges = [];
+      startBrewRound(true);
+      renderAll();
+      showToast('Progress reset');
+    });
+  }
+
+  function boot() {
+    try {
+      loadState();
+      sound.muted = !state.soundOn;
+      beerCanvasRenderer = new BeerGlassRenderer(byId('beerCanvas'));
+      applyTheme();
+      startBrewRound(true);
+      bindEvents();
+      renderAll();
+      if (state.mode === 'rush') startRushTimer();
+    } catch (err) {
+      console.error(err);
+      showBootError(err && err.message ? err.message : 'Boot error');
+    }
+  }
+
+  try {
+    applyTheme();
+    startBrewRound(true);
+    renderAll();
+  } catch (e) {}
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  window.addEventListener('load', () => {
+    try {
+      if (beerCanvasRenderer) beerCanvasRenderer.resize();
+      renderAll();
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
